@@ -178,7 +178,6 @@
     }
   </style>
 </head>
-
 <body>
 
   <!-- 2 AŞAMALI GÜVENLİ GİRİŞ EKRANI -->
@@ -590,12 +589,17 @@
   }
 
   window.onload = () => {
-    const savedToken = sessionStorage.getItem('kdm_token');
-    const savedUser = sessionStorage.getItem('kdm_user');
-    if (savedToken && savedUser) {
-      authToken = savedToken;
-      currentUser = JSON.parse(savedUser);
-      initApp();
+    try {
+      const savedToken = localStorage.getItem('kdm_token');
+      const savedUser = localStorage.getItem('kdm_user');
+      if (savedToken && savedUser) {
+        authToken = savedToken;
+        currentUser = JSON.parse(savedUser);
+        initApp();
+      }
+    } catch (e) {
+      localStorage.removeItem('kdm_token');
+      localStorage.removeItem('kdm_user');
     }
   };
 
@@ -700,8 +704,8 @@
       if (otpCountdownTimer) clearInterval(otpCountdownTimer);
       authToken = res.token;
       currentUser = res.user;
-      sessionStorage.setItem('kdm_token', authToken);
-      sessionStorage.setItem('kdm_user', JSON.stringify(currentUser));
+      localStorage.setItem('kdm_token', authToken);
+      localStorage.setItem('kdm_user', JSON.stringify(currentUser));
       initApp();
     } catch (e) {
       errEl.textContent = e.message;
@@ -718,8 +722,11 @@
 
   function clearSessionAndShowLogin() {
     if (autoRefreshTimer) clearInterval(autoRefreshTimer);
-    sessionStorage.removeItem('kdm_token');
-    sessionStorage.removeItem('kdm_user');
+    if (otpCountdownTimer) clearInterval(otpCountdownTimer);
+    if (html5QrScanner) closeScanner();
+    document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+    localStorage.removeItem('kdm_token');
+    localStorage.removeItem('kdm_user');
     authToken = null;
     currentUser = null;
     document.getElementById('appScreen').classList.add('hidden');
@@ -758,7 +765,7 @@
     try {
       const res = await apiCall({ action: 'getData' });
       if (!res.success) {
-        if (!silent) showToast(res.message);
+        if (!silent && !res.authError) showToast(res.message);
         return;
       }
       allItems = res.items || [];
@@ -1004,6 +1011,7 @@
     closeModal('approveModal');
     showToast('Onay kaydediliyor...');
     const res = await apiCall({ action: 'approveItem', siraNo, yer, aciklama, fizikiDurum });
+    if (res.authError) return;
     showToast(res.message);
     await loadData(true);
   }
@@ -1012,6 +1020,7 @@
     if (!confirm(`#${siraNo} numaralı cihazın sayım onayını kaldırmak istiyor musunuz?`)) return;
     showToast('İşlem yapılıyor...');
     const res = await apiCall({ action: 'unapproveItem', siraNo });
+    if (res.authError) return;
     showToast(res.message);
     await loadData(true);
   }
@@ -1074,6 +1083,7 @@
     closeModal('itemModal');
     showToast('Kaydediliyor...');
     const res = await apiCall({ action: mode === 'add' ? 'addItem' : 'updateItem', item });
+    if (res.authError) return;
     showToast(res.message);
     await loadData(true);
   }
@@ -1082,6 +1092,7 @@
     if (!confirm(`DİKKAT: #${siraNo} numaralı cihaz listeden kalıcı olarak silinecek. Onaylıyor musunuz?`)) return;
     showToast('Siliniyor...');
     const res = await apiCall({ action: 'deleteItem', siraNo });
+    if (res.authError) return;
     showToast(res.message);
     await loadData(true);
   }
@@ -1114,10 +1125,11 @@
     };
     showToast('Profil güncelleniyor...');
     const res = await apiCall({ action: 'updateOwnProfile', profile });
+    if (res.authError) return;
     showToast(res.message);
     if (res.success && res.user) {
       currentUser = res.user;
-      sessionStorage.setItem('kdm_user', JSON.stringify(currentUser));
+      localStorage.setItem('kdm_user', JSON.stringify(currentUser));
       updateHeaderUserBadge();
       closeModal('profileModal');
       await loadData(true);
@@ -1183,6 +1195,7 @@
     };
     showToast('Kullanıcı güncelleniyor...');
     const res = await apiCall({ action: 'updateUser', targetUsername, user });
+    if (res.authError) return;
     showToast(res.message);
     if (res.success) {
       closeModal('editUserModal');
@@ -1191,7 +1204,7 @@
         currentUser.fullName = user.fullName;
         currentUser.email = user.email;
         currentUser.role = user.role;
-        sessionStorage.setItem('kdm_user', JSON.stringify(currentUser));
+        localStorage.setItem('kdm_user', JSON.stringify(currentUser));
         updateHeaderUserBadge();
       }
       await loadData(true);
@@ -1210,6 +1223,7 @@
     }
     showToast('Kullanıcı ekleniyor...');
     const res = await apiCall({ action: 'addUser', user: { username, fullName, email, password, role } });
+    if (res.authError) return;
     showToast(res.message);
     if (res.success) {
       document.getElementById('newUName').value = '';
@@ -1223,6 +1237,7 @@
   async function removeUser(username) {
     if (!confirm(`${username} kullanıcısını sistemden silmek istediğinize emin misiniz?`)) return;
     const res = await apiCall({ action: 'deleteUser', targetUsername: username });
+    if (res.authError) return;
     showToast(res.message);
     await loadData(true);
   }
