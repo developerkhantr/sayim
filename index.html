@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KDM Fiziki Cihaz Sayım Sistemi</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+    /* Login */
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .login-box { background: var(--card); width: 100%; max-width: 380px; padding: 28px 24px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
+    .login-box h1 { margin: 0 0 6px; font-size: 20px; text-align: center; }
+    .login-box p { margin: 0 0 20px; font-size: 13px; color: var(--muted); text-align: center; }
+
+    /* Form Controls */
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 14px; background: #fff; color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    button {
+      border: none; border-radius: 10px; padding: 11px 14px; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Header */
+    .topbar {
+      background: #0f172a; color: #fff; padding: 12px 16px; position: sticky; top: 0; z-index: 50;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .topbar-title { font-size: 15px; font-weight: 700; }
+    .topbar-user { font-size: 12px; color: #94a3b8; }
+    .topbar-actions { display: flex; gap: 6px; }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 14px; }
+
+    /* Stats */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    .stat-card { background: var(--card); padding: 14px 12px; border-radius: 14px; border: 1px solid var(--border); text-align: center; }
+    .stat-val { font-size: 22px; font-weight: 800; }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+    .progress-wrap { background: var(--card); padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 14px; }
+    .progress-bar { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: var(--success); transition: width 0.3s; }
+    .team-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip { background: #f8fafc; border: 1px solid var(--border); padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+
+    /* Toolbar */
+    .toolbar { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 14px; }
+    @media (min-width: 640px) { .toolbar { grid-template-columns: 2fr 1fr 1fr auto; } }
+
+    /* Device Cards */
+    .device-card {
+      background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 10px;
+      border: 1px solid var(--border); border-left: 5px solid #f59e0b;
+    }
+    .device-card.approved { border-left-color: var(--success); background: #fafffc; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .sira-badge { background: #e2e8f0; color: #1e293b; font-weight: 700; font-size: 12px; padding: 3px 8px; border-radius: 6px; }
+    .status-badge { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 99px; }
+    .status-wait { background: var(--warn-bg); color: var(--warn); }
+    .status-ok { background: var(--success-bg); color: var(--success); }
+    .dev-title { font-size: 15px; font-weight: 700; margin: 4px 0; }
+    .dev-type { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .dev-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; background: #f8fafc; padding: 8px 10px; border-radius: 8px; }
+    .dev-meta span { color: var(--muted); display: block; font-size: 11px; }
+    .audit-info { margin-top: 8px; font-size: 12px; color: var(--success); font-weight: 600; background: var(--success-bg); padding: 6px 10px; border-radius: 8px; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .card-actions button { flex: 1; min-width: 95px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.6); display: none;
+      align-items: flex-end; justify-content: center; z-index: 100;
+    }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 16px; } }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 480px; border-radius: 18px 18px 0 0;
+      padding: 20px; max-height: 90vh; overflow-y: auto;
+    }
+    @media (min-width: 640px) { .modal { border-radius: 16px; } }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-header h3 { margin: 0; font-size: 17px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px;
+      font-size: 13px; font-weight: 600; z-index: 200; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .hidden { display: none !important; }
+    .user-row { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  </style>
+</head>
+<body>
+
+  <!-- GİRİŞ EKRANI -->
+  <div id="loginScreen" class="login-wrap">
+    <div class="login-box">
+      <h1>KDM Cihaz Sayım</h1>
+      <p>Fiziki envanter kontrol sistemi personel girişi</p>
+      <div class="form-group">
+        <label>Kullanıcı Adı</label>
+        <input type="text" id="loginUser" placeholder="Örn: personel1" autocomplete="username" />
+      </div>
+      <div class="form-group">
+        <label>Şifre</label>
+        <input type="password" id="loginPass" placeholder="••••••" autocomplete="current-password" />
+      </div>
+      <button class="btn-primary" id="loginBtn" onclick="doLogin()">Giriş Yap</button>
+      <div id="loginErr" style="color:var(--danger);font-size:12px;margin-top:10px;text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- ANA UYGULAMA -->
+  <div id="appScreen" class="hidden">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">KDM Envanter Sayım</div>
+        <div class="topbar-user" id="userBadge"></div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-outline btn-sm" onclick="loadData()">Yenile</button>
+        <button class="btn-outline btn-sm hidden" id="adminTabBtn" onclick="openAdminModal()">Ekip Yönetimi</button>
+        <button class="btn-danger btn-sm" onclick="logout()">Çıkış</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- ÖZET KARTLAR -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="statTotal">0</div>
+          <div class="stat-lbl">TOPLAM CİHAZ</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" style="color:var(--success)" id="statDone">0</div>
+          <div class="stat-lbl">SAYILAN (ONAYLI)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" style="color:var(--warn)" id="statWait">0</div>
+          <div class="stat-lbl">BEKLEYEN</div>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
+          <span>Genel Sayım İlerlemesi</span>
+          <span id="statPercent">%0</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        <div class="team-chips" id="teamStats"></div>
+      </div>
+
+      <!-- ARAMA & FİLTRE -->
+      <div class="toolbar">
+        <input type="text" id="searchInput" placeholder="Seri no, marka, model, yer ara..." oninput="renderList()" />
+        <select id="statusFilter" onchange="renderList()">
+          <option value="ALL">Tüm Durumlar</option>
+          <option value="Bekliyor">Sadece Bekleyenler</option>
+          <option value="Onaylandı">Sadece Onaylananlar</option>
+        </select>
+        <select id="typeFilter" onchange="renderList()">
+          <option value="ALL">Tüm Cihaz Türleri</option>
+        </select>
+        <button class="btn-primary" onclick="openAddModal()">+ Yeni Cihaz</button>
+      </div>
+
+      <!-- LİSTE -->
+      <div id="deviceList"></div>
+    </div>
+  </div>
+
+  <!-- SAYIM ONAY MODALI -->
+  <div class="modal-backdrop" id="approveModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="appModalTitle">Fiziki Sayım Onayı</h3>
+        <button class="btn-outline btn-sm" onclick="closeModal('approveModal')">Kapat</button>
+      </div>
+      <p id="appModalDesc" style="font-size:13px;color:var(--muted);margin-top:0;"></p>
+      <input type="hidden" id="appSiraNo" />
+      <div class="form-group">
+        <label>Kullanıldığı Yer (Varsa Giriniz / Güncelleyiniz)</label>
+        <input type="text" id="appYer" placeholder="Örn: Kule, Teknik Blok, Verici İstasyonu..." />
+      </div>
+      <div class="form-group">
+        <label>Açıklama / Not (İsteğe Bağlı)</label>
+        <input type="text" id="appAciklama" placeholder="Örn: Etiket sağlam, çalışır durumda..." />
+      </div>
+      <button class="btn-success" style="width:100%" onclick="submitApprove()">Fiziki Olarak Gördüm ve Onaylıyorum</button>
+    </div>
+  </div>
+
+  <!-- DÜZENLE / YENİ CİHAZ MODALI -->
+  <div class="modal-backdrop" id="itemModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="itemModalTitle">Cihaz Bilgileri</h3>
+        <button class="btn-outline btn-sm" onclick="closeModal('itemModal')">Kapat</button>
+      </div>
+      <input type="hidden" id="editMode" />
+      <input type="hidden" id="editSiraNo" />
+      <div class="form-group">
+        <label>Cihaz Türü *</label>
+        <input type="text" id="editTur" placeholder="Örn: VHF TELSİZ (HAVA-YER) — ALICI TELSİZ" />
+      </div>
+      <div class="form-group">
+        <label>Marka *</label>
+        <input type="text" id="editMarka" placeholder="Örn: JOTRON" />
+      </div>
+      <div class="form-group">
+        <label>Model *</label>
+        <input type="text" id="editModel" placeholder="Örn: RA-7203" />
+      </div>
+      <div class="form-group">
+        <label>Seri Numarası</label>
+        <input type="text" id="editSeri" placeholder="Cihaz üzerindeki seri numarası" />
+      </div>
+      <div class="form-group">
+        <label>Kullanıldığı Yer</label>
+        <input type="text" id="editYer" placeholder="Bulunduğu lokasyon / oda" />
+      </div>
+      <div class="form-group">
+        <label>Açıklama</label>
+        <textarea id="editAciklama" rows="2" placeholder="Varsa arıza, yedek veya eksik bilgisi"></textarea>
+      </div>
+      <div class="form-group" id="approveNowWrap">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input type="checkbox" id="editApproveNow" style="width:auto;" checked />
+          Eklerken fiziki sayımını da onaylı olarak işaretle
+        </label>
+      </div>
+      <button class="btn-primary" onclick="submitItemForm()">Kaydet</button>
+    </div>
+  </div>
+
+  <!-- YÖNETİCİ EKİP YÖNETİMİ MODALI -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Ekip ve Yetki Yönetimi</h3>
+        <button class="btn-outline btn-sm" onclick="closeModal('adminModal')">Kapat</button>
+      </div>
+      <div style="background:#f8fafc;padding:12px;border-radius:12px;margin-bottom:14px;border:1px solid var(--border);">
+        <div style="font-weight:700;font-size:13px;margin-bottom:8px;">+ Yeni Kişi Ekle</div>
+        <div class="form-group"><input type="text" id="newUName" placeholder="Kullanıcı adı (boşluksuz, örn: ahmet)" /></div>
+        <div class="form-group"><input type="text" id="newFullName" placeholder="Ad Soyad (örnek: Ahmet Yılmaz)" /></div>
+        <div class="form-group"><input type="text" id="newUPass" placeholder="Giriş şifresi" /></div>
+        <div class="form-group">
+          <select id="newURole">
+            <option value="Personel">Personel (Sayım + Düzenleme + Ekleme)</option>
+            <option value="Yönetici">Yönetici (Tam Yetki + Silme + Ekip Yönetimi)</option>
+          </select>
+        </div>
+        <button class="btn-primary btn-sm" style="width:100%" onclick="addNewUser()">Kullanıcıyı Ekle</button>
+      </div>
+      <div style="font-weight:700;font-size:13px;margin-bottom:8px;">Kayıtlı Kullanıcılar</div>
+      <div id="userListContainer"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  // BURAYA APPS SCRIPT WEB UYGULAMASI URL'SİNİ YAPIŞTIRIN:
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyWG5jOhIzX3tKo_a3SjpG30UyzN4skwDRpLsCb4W7FFgjLAP8VKzFb2hE0uLjIQLg/exec';
+
+  let currentUser = null;
+  let allItems = [];
+  let allUsers = [];
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 3200);
+  }
+
+  async function apiCall(payload) {
+    if (API_URL.includes('BURAYA_APPS_SCRIPT')) {
+      throw new Error('Lütfen index.html içindeki API_URL alanına Apps Script bağlantınızı yapıştırın.');
+    }
+    if (currentUser) {
+      payload.authUsername = currentUser.username;
+      payload.authPassword = currentUser.password;
+    }
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+      redirect: 'follow'
+    });
+    return await res.json();
+  }
+
+  window.onload = () => {
+    const saved = sessionStorage.getItem('kdm_user');
+    if (saved) {
+      currentUser = JSON.parse(saved);
+      initApp();
+    }
+  };
+
+  async function doLogin() {
+    const username = document.getElementById('loginUser').value.trim();
+    const password = document.getElementById('loginPass').value.trim();
+    const errEl = document.getElementById('loginErr');
+    errEl.textContent = '';
+
+    if (!username || !password) {
+      errEl.textContent = 'Kullanıcı adı ve şifre giriniz.';
+      return;
+    }
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true;
+    btn.textContent = 'Kontrol ediliyor...';
+
+    try {
+      const res = await apiCall({ action: 'login', username, password });
+      if (res.success) {
+        currentUser = { ...res.user, password };
+        sessionStorage.setItem('kdm_user', JSON.stringify(currentUser));
+        initApp();
+      } else {
+        errEl.textContent = res.message;
+      }
+    } catch (e) {
+      errEl.textContent = e.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Giriş Yap';
+    }
+  }
+
+  function logout() {
+    sessionStorage.removeItem('kdm_user');
+    currentUser = null;
+    document.getElementById('appScreen').classList.add('hidden');
+    document.getElementById('loginScreen').classList.remove('hidden');
+  }
+
+  function initApp() {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('appScreen').classList.remove('hidden');
+    document.getElementById('userBadge').textContent = `${currentUser.fullName} • ${currentUser.role}`;
+    if (currentUser.role === 'Yönetici') {
+      document.getElementById('adminTabBtn').classList.remove('hidden');
+    } else {
+      document.getElementById('adminTabBtn').classList.add('hidden');
+    }
+    loadData();
+  }
+
+  async function loadData() {
+    showToast('Veriler güncelleniyor...');
+    try {
+      const res = await apiCall({ action: 'getData' });
+      if (!res.success) {
+        showToast(res.message);
+        return;
+      }
+      allItems = res.items || [];
+      allUsers = res.users || [];
+      updateDashboard();
+      populateTypeFilter();
+      renderList();
+      if (currentUser.role === 'Yönetici') renderUsers();
+    } catch (e) {
+      showToast(e.message);
+    }
+  }
+
+  function updateDashboard() {
+    const total = allItems.length;
+    const approved = allItems.filter(x => x.durum === 'Onaylandı');
+    const done = approved.length;
+    const wait = total - done;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+    document.getElementById('statTotal').textContent = total;
+    document.getElementById('statDone').textContent = done;
+    document.getElementById('statWait').textContent = wait;
+    document.getElementById('statPercent').textContent = `%${pct}`;
+    document.getElementById('progressFill').style.width = `${pct}%`;
+
+    const counts = {};
+    approved.forEach(item => {
+      const p = item.sayanKisi || 'Bilinmiyor';
+      counts[p] = (counts[p] || 0) + 1;
+    });
+    const chipsHtml = Object.entries(counts)
+      .sort((a, b) => b[1] - a[1])
+      .map(([name, cnt]) => `<span class="chip">${name}: ${cnt} cihaz</span>`)
+      .join('');
+    document.getElementById('teamStats').innerHTML = chipsHtml || '<span style="font-size:11px;color:var(--muted);">Henüz onaylanan cihaz yok.</span>';
+  }
+
+  function populateTypeFilter() {
+    const sel = document.getElementById('typeFilter');
+    const prev = sel.value;
+    const types = [...new Set(allItems.map(x => x.cihazTuru).filter(Boolean))];
+    sel.innerHTML = '<option value="ALL">Tüm Cihaz Türleri</option>' +
+      types.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+    if (types.includes(prev)) sel.value = prev;
+  }
+
+  function renderList() {
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    const st = document.getElementById('statusFilter').value;
+    const tp = document.getElementById('typeFilter').value;
+
+    const filtered = allItems.filter(item => {
+      if (st !== 'ALL' && item.durum !== st) return false;
+      if (tp !== 'ALL' && item.cihazTuru !== tp) return false;
+      if (q) {
+        const hay = `${item.siraNo} ${item.cihazTuru} ${item.marka} ${item.model} ${item.seriNo} ${item.yer} ${item.aciklama} ${item.sayanKisi}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const container = document.getElementById('deviceList');
+    if (filtered.length === 0) {
+      container.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted);">Kriterlere uygun cihaz bulunamadı.</div>';
+      return;
+    }
+
+    container.innerHTML = filtered.map(item => {
+      const isOk = item.durum === 'Onaylandı';
+      const isAdmin = currentUser.role === 'Yönetici';
+      return `
+        <div class="device-card ${isOk ? 'approved' : ''}">
+          <div class="card-top">
+            <span class="sira-badge">#${escapeHtml(String(item.siraNo))}</span>
+            <span class="status-badge ${isOk ? 'status-ok' : 'status-wait'}">
+              ${isOk ? '✓ Sayıldı' : '⏳ Bekliyor'}
+            </span>
+          </div>
+          <div class="dev-title">${escapeHtml(item.marka)} ${escapeHtml(item.model)}</div>
+          <div class="dev-type">${escapeHtml(item.cihazTuru)}</div>
+          <div class="dev-meta">
+            <div><span>Seri Numarası</span><strong>${escapeHtml(item.seriNo || 'Belirtilmemiş')}</strong></div>
+            <div><span>Kullanıldığı Yer</span><strong>${escapeHtml(item.yer || '-')}</strong></div>
+            ${item.aciklama ? `<div style="grid-column:1/-1;"><span>Açıklama</span>${escapeHtml(item.aciklama)}</div>` : ''}
+          </div>
+          ${isOk ? `<div class="audit-info">Sayan: ${escapeHtml(item.sayanKisi)} • Tarih: ${escapeHtml(item.sayimTarihi)}</div>` : ''}
+          <div class="card-actions">
+            ${!isOk ? `<button class="btn-success btn-sm" onclick="openApproveModal('${item.siraNo}')">Sayımı Onayla</button>` : ''}
+            ${isOk && isAdmin ? `<button class="btn-outline btn-sm" onclick="unapproveItem('${item.siraNo}')">Onayı İptal Et</button>` : ''}
+            <button class="btn-outline btn-sm" onclick="openEditModal('${item.siraNo}')">Düzenle</button>
+            ${isAdmin ? `<button class="btn-danger btn-sm" onclick="deleteItem('${item.siraNo}')">Sil</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openApproveModal(siraNo) {
+    const item = allItems.find(x => String(x.siraNo) === String(siraNo));
+    if (!item) return;
+    document.getElementById('appSiraNo').value = item.siraNo;
+    document.getElementById('appModalTitle').textContent = `#${item.siraNo} Fiziki Sayım Onayı`;
+    document.getElementById('appModalDesc').textContent = `${item.marka} ${item.model} (Seri No: ${item.seriNo || 'Yok'})`;
+    document.getElementById('appYer').value = item.yer || '';
+    document.getElementById('appAciklama').value = item.aciklama || '';
+    document.getElementById('approveModal').classList.add('open');
+  }
+
+  async function submitApprove() {
+    const siraNo = document.getElementById('appSiraNo').value;
+    const yer = document.getElementById('appYer').value.trim();
+    const aciklama = document.getElementById('appAciklama').value.trim();
+    closeModal('approveModal');
+    showToast('Onay kaydediliyor...');
+    const res = await apiCall({ action: 'approveItem', siraNo, yer, aciklama });
+    showToast(res.message);
+    await loadData();
+  }
+
+  async function unapproveItem(siraNo) {
+    if (!confirm(`#${siraNo} numaralı cihazın sayım onayını kaldırmak istiyor musunuz?`)) return;
+    showToast('İşlem yapılıyor...');
+    const res = await apiCall({ action: 'unapproveItem', siraNo });
+    showToast(res.message);
+    await loadData();
+  }
+
+  function openEditModal(siraNo) {
+    const item = allItems.find(x => String(x.siraNo) === String(siraNo));
+    if (!item) return;
+    document.getElementById('editMode').value = 'edit';
+    document.getElementById('editSiraNo').value = item.siraNo;
+    document.getElementById('itemModalTitle').textContent = `#${item.siraNo} Cihaz Bilgilerini Düzenle`;
+    document.getElementById('editTur').value = item.cihazTuru;
+    document.getElementById('editMarka').value = item.marka;
+    document.getElementById('editModel').value = item.model;
+    document.getElementById('editSeri').value = item.seriNo;
+    document.getElementById('editYer').value = item.yer;
+    document.getElementById('editAciklama').value = item.aciklama;
+    document.getElementById('approveNowWrap').classList.add('hidden');
+    document.getElementById('itemModal').classList.add('open');
+  }
+
+  function openAddModal() {
+    document.getElementById('editMode').value = 'add';
+    document.getElementById('editSiraNo').value = '';
+    document.getElementById('itemModalTitle').textContent = 'Listeye Yeni Cihaz Ekle';
+    document.getElementById('editTur').value = '';
+    document.getElementById('editMarka').value = '';
+    document.getElementById('editModel').value = '';
+    document.getElementById('editSeri').value = '';
+    document.getElementById('editYer').value = '';
+    document.getElementById('editAciklama').value = '';
+    document.getElementById('editApproveNow').checked = true;
+    document.getElementById('approveNowWrap').classList.remove('hidden');
+    document.getElementById('itemModal').classList.add('open');
+  }
+
+  async function submitItemForm() {
+    const mode = document.getElementById('editMode').value;
+    const item = {
+      siraNo: document.getElementById('editSiraNo').value,
+      cihazTuru: document.getElementById('editTur').value.trim(),
+      marka: document.getElementById('editMarka').value.trim(),
+      model: document.getElementById('editModel').value.trim(),
+      seriNo: document.getElementById('editSeri').value.trim(),
+      yer: document.getElementById('editYer').value.trim(),
+      aciklama: document.getElementById('editAciklama').value.trim(),
+      approveNow: document.getElementById('editApproveNow').checked
+    };
+    if (!item.cihazTuru || !item.marka || !item.model) {
+      alert('Cihaz Türü, Marka ve Model alanları zorunludur.');
+      return;
+    }
+    closeModal('itemModal');
+    showToast('Kaydediliyor...');
+    const res = await apiCall({ action: mode === 'add' ? 'addItem' : 'updateItem', item });
+    showToast(res.message);
+    await loadData();
+  }
+
+  async function deleteItem(siraNo) {
+    if (!confirm(`DİKKAT: #${siraNo} numaralı cihaz listeden kalıcı olarak silinecek. Onaylıyor musunuz?`)) return;
+    showToast('Siliniyor...');
+    const res = await apiCall({ action: 'deleteItem', siraNo });
+    showToast(res.message);
+    await loadData();
+  }
+
+  // YÖNETİCİ KULLANICI İŞLEMLERİ
+  function openAdminModal() {
+    renderUsers();
+    document.getElementById('adminModal').classList.add('open');
+  }
+
+  function renderUsers() {
+    const box = document.getElementById('userListContainer');
+    box.innerHTML = allUsers.map(u => `
+      <div class="user-row">
+        <div>
+          <div style="font-weight:700;font-size:13px;">${escapeHtml(u.fullName)} <span style="color:var(--muted);font-weight:400;">(@${escapeHtml(u.username)})</span></div>
+          <div style="font-size:11px;color:var(--muted);">Rol: <b>${escapeHtml(u.role)}</b> • Durum: <b>${escapeHtml(u.status)}</b> • Şifre: ${escapeHtml(u.password)}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <button class="btn-outline btn-sm" onclick="toggleUserRole('${u.username}')">
+            ${u.role === 'Yönetici' ? 'Personel Yap' : 'Yönetici Yap'}
+          </button>
+          <button class="btn-outline btn-sm" onclick="toggleUserStatus('${u.username}')">
+            ${u.status === 'Aktif' ? 'Pasife Al' : 'Aktifleştir'}
+          </button>
+          ${u.username !== currentUser.username ? `<button class="btn-danger btn-sm" onclick="removeUser('${u.username}')">Sil</button>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function addNewUser() {
+    const username = document.getElementById('newUName').value.trim();
+    const fullName = document.getElementById('newFullName').value.trim();
+    const password = document.getElementById('newUPass').value.trim();
+    const role = document.getElementById('newURole').value;
+    if (!username || !fullName || !password) {
+      alert('Tüm alanları doldurunuz.');
+      return;
+    }
+    showToast('Kullanıcı ekleniyor...');
+    const res = await apiCall({ action: 'addUser', user: { username, fullName, password, role } });
+    showToast(res.message);
+    if (res.success) {
+      document.getElementById('newUName').value = '';
+      document.getElementById('newFullName').value = '';
+      document.getElementById('newUPass').value = '';
+      await loadData();
+    }
+  }
+
+  async function toggleUserRole(username) {
+    const u = allUsers.find(x => x.username === username);
+    if (!u) return;
+    const nextRole = u.role === 'Yönetici' ? 'Personel' : 'Yönetici';
+    const res = await apiCall({ action: 'updateUser', user: { ...u, role: nextRole } });
+    showToast(res.message);
+    await loadData();
+  }
+
+  async function toggleUserStatus(username) {
+    const u = allUsers.find(x => x.username === username);
+    if (!u) return;
+    const nextStatus = u.status === 'Aktif' ? 'Pasif' : 'Aktif';
+    const res = await apiCall({ action: 'updateUser', user: { ...u, status: nextStatus } });
+    showToast(res.message);
+    await loadData();
+  }
+
+  async function removeUser(username) {
+    if (!confirm(`${username} kullanıcısını silmek istediğinize emin misiniz?`)) return;
+    const res = await apiCall({ action: 'deleteUser', targetUsername: username });
+    showToast(res.message);
+    await loadData();
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+</script>
+</body>
+</html>
