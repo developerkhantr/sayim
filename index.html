@@ -178,6 +178,7 @@
     }
   </style>
 </head>
+
 <body>
 
   <!-- 2 AŞAMALI GÜVENLİ GİRİŞ EKRANI -->
@@ -1362,6 +1363,14 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: '/sayim/' })
+        .catch((err) => console.warn('SW kayıt hatası:', err));
+    });
   }
 </script>
 </body>
