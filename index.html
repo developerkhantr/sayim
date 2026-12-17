@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KDM Fiziki Cihaz Sayım ve Envanter Sistemi</title>
+  <title>KDM Fiziki Cihaz Sayım ve Arıza Takip Sistemi</title>
   <!-- PWA & Tam Ekran Ayarları -->
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0f172a" />
@@ -26,6 +26,8 @@
       --warn-bg: #fef3c7;
       --danger: #b91c1c;
       --danger-bg: #fee2e2;
+      --purple: #6d28d9;
+      --purple-bg: #ede9fe;
       --bg: #f1f5f9;
       --card: #ffffff;
       --text: #0f172a;
@@ -33,7 +35,7 @@
       --border: #e2e8f0;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 48px; }
 
     /* Login */
     .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -43,48 +45,77 @@
     .otp-input { text-align: center; font-size: 24px; font-weight: 800; letter-spacing: 8px; }
 
     /* Form Controls */
-    .form-group { margin-bottom: 13px; }
+    .form-group { margin-bottom: 12px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 520px) { .form-row-2 { grid-template-columns: 1fr 1fr; } }
     label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #334155; }
     input, select, textarea {
-      width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px;
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
       font-size: 14px; background: #fff; color: var(--text);
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
     button {
-      border: none; border-radius: 10px; padding: 11px 14px; font-size: 13px; font-weight: 600;
-      cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 10px; padding: 10px 13px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
     }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; width: 100%; }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-success { background: var(--success); color: #fff; }
+    .btn-warn { background: var(--warn-bg); color: var(--warn); }
     .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
     .btn-danger { background: var(--danger-bg); color: var(--danger); }
     .btn-dark { background: #1e293b; color: #fff; }
     .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-xs { padding: 5px 8px; font-size: 11px; border-radius: 7px; }
 
-    /* Header */
+    /* Header & Primary Navigation */
     .topbar {
-      background: #0f172a; color: #fff; padding: 12px 16px; position: sticky; top: 0; z-index: 50;
+      background: #0f172a; color: #fff; padding: 11px 14px; position: sticky; top: 0; z-index: 60;
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
     .topbar-title { font-size: 15px; font-weight: 700; }
     .topbar-user { font-size: 11px; color: #94a3b8; }
     .topbar-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-    .container { max-width: 1120px; margin: 0 auto; padding: 14px; }
+    .main-nav {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;
+      background: #e2e8f0; padding: 4px; border-radius: 12px;
+    }
+    .nav-tab {
+      background: transparent; color: #334155; padding: 10px 8px; border-radius: 9px;
+      font-size: 13px; font-weight: 700;
+    }
+    .nav-tab.active { background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(15,23,42,0.08); }
+    .nav-badge {
+      background: #cbd5e1; color: #0f172a; font-size: 11px; padding: 1px 7px; border-radius: 99px; font-weight: 800;
+    }
+    .nav-tab.active .nav-badge { background: #dbeafe; color: var(--primary); }
+    .nav-badge.danger { background: var(--danger-bg); color: var(--danger); }
+
+    .container { max-width: 1140px; margin: 0 auto; padding: 12px 14px; }
 
     /* Stats */
     .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
-    @media (max-width: 600px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
-    .stat-card { background: var(--card); padding: 12px 10px; border-radius: 14px; border: 1px solid var(--border); text-align: center; }
+    .stats-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 720px) {
+      .stats-grid, .stats-grid-5 { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-card {
+      background: var(--card); padding: 12px 10px; border-radius: 14px;
+      border: 1px solid var(--border); text-align: center;
+    }
+    .stat-card.clickable { cursor: pointer; }
+    .stat-card.clickable:hover { border-color: var(--primary); }
     .stat-val { font-size: 21px; font-weight: 800; }
     .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 600; }
     .progress-wrap { background: var(--card); padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 14px; }
-    .progress-bar { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .progress-bar { height: 9px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 6px; }
     .progress-fill { height: 100%; background: var(--success); transition: width 0.3s; }
     .team-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .chip { background: #f8fafc; border: 1px solid var(--border); padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+    .chip { background: #f8fafc; border: 1px solid var(--border); padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 600; cursor: default; }
+    .chip-btn { cursor: pointer; background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+    .chip-btn:hover { background: #dbeafe; }
 
     /* Quick Location Chips */
     .loc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
@@ -94,44 +125,93 @@
     }
     .loc-chip:hover { background: #dbeafe; }
 
-    /* Toolbar */
-    .toolbar { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 14px; }
-    .search-row { display: flex; gap: 6px; }
-    @media (min-width: 900px) { .toolbar { grid-template-columns: 2.2fr 1fr 1.1fr 1.1fr auto auto; } }
+    /* Toolbar & Segmented View Toggle */
+    .toolbar-panel {
+      background: var(--card); padding: 10px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .search-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    @media (min-width: 820px) { .filter-grid { grid-template-columns: repeat(4, 1fr); } }
+    .action-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+    .seg-bar { display: inline-flex; background: #e2e8f0; padding: 3px; border-radius: 10px; gap: 2px; }
+    .seg-btn {
+      background: transparent; color: #334155; padding: 7px 11px; border-radius: 8px;
+      font-size: 12px; font-weight: 700;
+    }
+    .seg-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+    /* Badges */
+    .sira-badge { background: #e2e8f0; color: #1e293b; font-weight: 700; font-size: 12px; padding: 3px 8px; border-radius: 6px; }
+    .status-badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; white-space: nowrap; }
+    .status-wait { background: var(--warn-bg); color: var(--warn); }
+    .status-ok { background: var(--success-bg); color: var(--success); }
+    .cond-ok { background: #eff6ff; color: #1d4ed8; }
+    .cond-bad { background: var(--danger-bg); color: var(--danger); }
+    .cond-purple { background: var(--purple-bg); color: var(--purple); }
+    .cond-muted { background: #e2e8f0; color: #334155; }
 
     /* Device Cards */
     .device-card {
-      background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 10px;
+      background: var(--card); border-radius: 14px; padding: 13px; margin-bottom: 10px;
       border: 1px solid var(--border); border-left: 5px solid #f59e0b;
     }
     .device-card.approved { border-left-color: var(--success); background: #fafffc; }
     .device-card.faulty { border-left-color: var(--danger); }
     .card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
-    .sira-badge { background: #e2e8f0; color: #1e293b; font-weight: 700; font-size: 12px; padding: 3px 8px; border-radius: 6px; }
-    .status-badge { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 99px; white-space: nowrap; }
-    .status-wait { background: var(--warn-bg); color: var(--warn); }
-    .status-ok { background: var(--success-bg); color: var(--success); }
-    .cond-ok { background: #eff6ff; color: #1d4ed8; }
-    .cond-bad { background: var(--danger-bg); color: var(--danger); }
-    .dev-title { font-size: 15px; font-weight: 700; margin: 4px 0; }
+    .dev-title { font-size: 15px; font-weight: 700; margin: 3px 0; }
     .dev-type { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
     .dev-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; background: #f8fafc; padding: 8px 10px; border-radius: 8px; }
     .dev-meta span { color: var(--muted); display: block; font-size: 11px; }
     .audit-info { margin-top: 8px; font-size: 12px; color: var(--success); font-weight: 600; background: var(--success-bg); padding: 6px 10px; border-radius: 8px; }
-    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .card-actions button { flex: 1; min-width: 95px; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .card-actions button { flex: 1; min-width: 82px; }
+
+    /* Room / Location Accordion */
+    .room-jump-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; align-items: center; }
+    .room-group {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      margin-bottom: 12px; overflow: hidden;
+    }
+    .room-header {
+      padding: 12px 14px; background: #f8fafc; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      border-bottom: 1px solid transparent;
+    }
+    .room-group.open .room-header { border-bottom-color: var(--border); }
+    .room-title { font-size: 15px; font-weight: 800; color: #0f172a; }
+    .room-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .room-body { padding: 10px; display: none; background: #f1f5f9; }
+    .room-group.open .room-body { display: block; }
+    .room-mini-prog { width: 110px; height: 7px; background: #cbd5e1; border-radius: 99px; overflow: hidden; }
+    .room-mini-fill { height: 100%; background: var(--success); }
 
     /* Compact Table View */
     .table-wrap {
       background: var(--card); border-radius: 14px; border: 1px solid var(--border);
       overflow-x: auto; -webkit-overflow-scrolling: touch;
     }
-    table.compact-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 760px; }
+    table.compact-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 780px; }
     table.compact-table th {
       background: #0f172a; color: #fff; text-align: left; padding: 10px; font-weight: 600; white-space: nowrap;
     }
-    table.compact-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    table.compact-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     table.compact-table tr.row-approved { background: #f0fdf4; }
+
+    /* Fault Cards */
+    .fault-card {
+      background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 10px;
+      border: 1px solid var(--border); border-left: 5px solid var(--danger);
+    }
+    .fault-card.closed { border-left-color: var(--success); background: #fafffc; }
+    .fault-card.service { border-left-color: var(--purple); }
+    .fault-meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; font-size: 12px; background: #f8fafc; padding: 8px 10px; border-radius: 8px; margin-top: 8px; }
+    @media (min-width: 640px) { .fault-meta { grid-template-columns: repeat(3, 1fr); } }
+    .fault-meta span { display: block; font-size: 11px; color: var(--muted); }
+    .timeline-item {
+      border-left: 3px solid var(--primary); background: #f8fafc; padding: 8px 10px;
+      border-radius: 0 8px 8px 0; margin-bottom: 8px; font-size: 12px;
+    }
 
     /* Modal & Tabs */
     .modal-backdrop {
@@ -141,18 +221,22 @@
     @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 16px; } }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: #fff; width: 100%; max-width: 560px; border-radius: 18px 18px 0 0;
+      background: #fff; width: 100%; max-width: 600px; border-radius: 18px 18px 0 0;
       padding: 20px; max-height: 92vh; overflow-y: auto;
     }
     @media (min-width: 640px) { .modal { border-radius: 16px; } }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .modal-header h3 { margin: 0; font-size: 17px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .modal-header h3 { margin: 0; font-size: 16px; }
     .tab-bar { display: flex; gap: 6px; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
     .tab-btn { background: #f1f5f9; color: var(--text); flex: 1; }
     .tab-btn.active { background: var(--primary); color: #fff; }
 
     .user-row { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .log-row { border-bottom: 1px solid var(--border); padding: 8px 4px; font-size: 12px; }
+    .quota-banner {
+      background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;
+      border-radius: 10px; padding: 8px 10px; font-size: 12px; margin-bottom: 12px;
+    }
 
     /* Toast */
     .toast {
@@ -170,10 +254,10 @@
       #printReportArea, #printReportArea * { visibility: visible; }
       #printReportArea {
         display: block !important; position: absolute; left: 0; top: 0; width: 100%;
-        background: #fff; color: #000; padding: 12px; font-size: 11px;
+        background: #fff; color: #000; padding: 12px; font-size: 10.5px;
       }
       #printReportArea table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-      #printReportArea th, #printReportArea td { border: 1px solid #333; padding: 5px 6px; text-align: left; }
+      #printReportArea th, #printReportArea td { border: 1px solid #333; padding: 4px 5px; text-align: left; }
       #printReportArea th { background: #e2e8f0; }
     }
   </style>
@@ -183,10 +267,9 @@
   <!-- 2 AŞAMALI GÜVENLİ GİRİŞ EKRANI -->
   <div id="loginScreen" class="login-wrap">
     <div class="login-box">
-      <h1>KDM Envanter Sistemi</h1>
+      <h1>KDM Envanter & Arıza</h1>
       <p>Yetkili Gmail Doğrulamalı Personel Girişi</p>
 
-      <!-- ADIM 1: KULLANICI/GMAIL + ŞİFRE -->
       <div id="loginStep1">
         <div class="form-group">
           <label>Gmail Adresi veya Kullanıcı Adı</label>
@@ -203,7 +286,6 @@
         <button class="btn-primary" id="step1Btn" onclick="requestOtp()">Doğrulama Kodu Gönder</button>
       </div>
 
-      <!-- ADIM 2: GMAIL'E GELEN 6 HANELİ KOD -->
       <div id="loginStep2" class="hidden">
         <div style="background:#eff6ff;color:#1e40af;padding:10px;border-radius:10px;font-size:12px;margin-bottom:14px;text-align:center;" id="otpSentInfo"></div>
         <div class="form-group">
@@ -226,75 +308,163 @@
   <div id="appScreen" class="hidden">
     <div class="topbar">
       <div>
-        <div class="topbar-title">KDM Fiziki Sayım</div>
+        <div class="topbar-title">KDM Sayım & Arıza v3</div>
         <div class="topbar-user" id="userBadge"></div>
       </div>
       <div class="topbar-actions">
-        <button class="btn-outline btn-sm" onclick="loadData(false)">Yenile</button>
-        <button class="btn-outline btn-sm" onclick="openReportModal()">Rapor / Tutanak</button>
-        <button class="btn-outline btn-sm" onclick="openProfileModal()">Profilim</button>
-        <button class="btn-outline btn-sm hidden" id="adminTabBtn" onclick="openAdminModal()">Yönetim & Log</button>
+        <button class="btn-outline btn-sm" onclick="loadData(false, false)">Yenile</button>
+        <button class="btn-outline btn-sm" onclick="openReportModal()">Rapor</button>
+        <button class="btn-outline btn-sm" onclick="openProfileModal()">Profil</button>
+        <button class="btn-outline btn-sm hidden" id="adminTabBtn" onclick="openAdminModal()">Yönetim</button>
         <button class="btn-danger btn-sm" onclick="logout()">Çıkış</button>
       </div>
     </div>
 
     <div class="container">
-      <!-- ÖZET KARTLAR -->
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-val" id="statTotal">0</div>
-          <div class="stat-lbl">TOPLAM CİHAZ</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-val" style="color:var(--success)" id="statDone">0</div>
-          <div class="stat-lbl">SAYILAN (ONAYLI)</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-val" style="color:var(--warn)" id="statWait">0</div>
-          <div class="stat-lbl">BEKLEYEN</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-val" style="color:var(--danger)" id="statFaulty">0</div>
-          <div class="stat-lbl">ARIZALI / ETİKETSİZ</div>
-        </div>
+      <!-- ANA MODÜL GEÇİŞİ -->
+      <div class="main-nav">
+        <button class="nav-tab active" id="tabNavInventory" onclick="switchMainSection('inventory')">
+          📦 Sayım & Konum <span class="nav-badge" id="navCountInv">0</span>
+        </button>
+        <button class="nav-tab" id="tabNavFaults" onclick="switchMainSection('faults')">
+          🔧 Arıza & Sigorta <span class="nav-badge danger" id="navCountFault">0</span>
+        </button>
       </div>
 
-      <div class="progress-wrap">
-        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
-          <span>Genel Sayım İlerlemesi <small style="color:var(--muted);font-weight:400;">(15 sn'de bir otomatik güncellenir)</small></span>
-          <span id="statPercent">%0</span>
+      <!-- ==================== SEKME 1: ENVANTER & SAYIM ==================== -->
+      <section id="inventorySection">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-val" id="statTotal">0</div>
+            <div class="stat-lbl">TOPLAM CİHAZ</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" style="color:var(--success)" id="statDone">0</div>
+            <div class="stat-lbl">SAYILAN (ONAYLI)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" style="color:var(--warn)" id="statWait">0</div>
+            <div class="stat-lbl">BEKLEYEN</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" style="color:var(--danger)" id="statFaulty">0</div>
+            <div class="stat-lbl">ARIZALI / ETİKETSİZ</div>
+          </div>
         </div>
-        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
-        <div class="team-chips" id="teamStats"></div>
-      </div>
 
-      <!-- ARAMA & BARKOD & FİLTRELER -->
-      <div class="toolbar">
-        <div class="search-row">
-          <input type="text" id="searchInput" placeholder="Seri no, marka, model, yer ara..." oninput="renderList()" />
-          <button class="btn-dark" onclick="openScanner('search')" title="Kamera ile Barkod/QR Tara">📷 Tara</button>
+        <div class="progress-wrap">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;gap:8px;flex-wrap:wrap;">
+            <span>Genel Sayım İlerlemesi <small style="color:var(--muted);font-weight:400;">(60 sn'de bir akıllı güncelleme)</small></span>
+            <span id="statPercent">%0</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+          <div class="team-chips" id="teamStats"></div>
         </div>
-        <select id="statusFilter" onchange="renderList()">
-          <option value="ALL">Tüm Sayım Durumları</option>
-          <option value="Bekliyor">Sadece Bekleyenler</option>
-          <option value="Onaylandı">Sadece Onaylananlar</option>
-        </select>
-        <select id="condFilter" onchange="renderList()">
-          <option value="ALL">Tüm Fiziki Durumlar</option>
-          <option value="Çalışır / Sağlam">Çalışır / Sağlam</option>
-          <option value="Arızalı / Bakımda">Arızalı / Bakımda</option>
-          <option value="Etiketsiz / Seri No Okunamıyor">Etiketsiz / Okunamıyor</option>
-          <option value="Hurda / Kullanım Dışı">Hurda / Kullanım Dışı</option>
-        </select>
-        <select id="typeFilter" onchange="renderList()">
-          <option value="ALL">Tüm Cihaz Türleri</option>
-        </select>
-        <button class="btn-outline" id="viewToggleBtn" onclick="toggleViewMode()">Sıralı Liste</button>
-        <button class="btn-primary" onclick="openAddModal()">+ Yeni Cihaz</button>
-      </div>
 
-      <!-- CİHAZ LİSTESİ -->
-      <div id="deviceList"></div>
+        <div class="toolbar-panel">
+          <div class="search-row">
+            <input type="text" id="searchInput" placeholder="Seri no, marka, model, oda/konum ara..." oninput="renderInventory()" />
+            <button class="btn-dark" onclick="openScanner('search')" title="Kamera ile Barkod/QR Tara">📷 Tara</button>
+          </div>
+          <div class="filter-grid">
+            <select id="locFilter" onchange="renderInventory()">
+              <option value="ALL">Tüm Odalar / Konumlar</option>
+            </select>
+            <select id="statusFilter" onchange="renderInventory()">
+              <option value="ALL">Tüm Sayım Durumları</option>
+              <option value="Bekliyor">Sadece Bekleyenler</option>
+              <option value="Onaylandı">Sadece Onaylananlar</option>
+            </select>
+            <select id="condFilter" onchange="renderInventory()">
+              <option value="ALL">Tüm Fiziki Durumlar</option>
+              <option value="Çalışır / Sağlam">Çalışır / Sağlam</option>
+              <option value="Arızalı / Bakımda">Arızalı / Bakımda</option>
+              <option value="Etiketsiz / Seri No Okunamıyor">Etiketsiz / Okunamıyor</option>
+              <option value="Hurda / Kullanım Dışı">Hurda / Kullanım Dışı</option>
+            </select>
+            <select id="typeFilter" onchange="renderInventory()">
+              <option value="ALL">Tüm Cihaz Türleri</option>
+            </select>
+          </div>
+          <div class="action-row">
+            <div class="seg-bar">
+              <button class="seg-btn active" id="viewBtnCard" onclick="setViewMode('card')">Kart</button>
+              <button class="seg-btn" id="viewBtnTable" onclick="setViewMode('table')">Liste</button>
+              <button class="seg-btn" id="viewBtnLoc" onclick="setViewMode('location')">Oda / Konum</button>
+            </div>
+            <button class="btn-primary" style="width:auto;" onclick="openAddModal()">+ Yeni Cihaz</button>
+          </div>
+        </div>
+
+        <div id="deviceList"></div>
+      </section>
+
+      <!-- ==================== SEKME 2: ARIZA, MÜDAHALE & SİGORTA ==================== -->
+      <section id="faultsSection" class="hidden">
+        <div class="stats-grid-5">
+          <div class="stat-card clickable" onclick="applyQuickFaultFilter('ALL')">
+            <div class="stat-val" id="fStatTotal">0</div>
+            <div class="stat-lbl">TOPLAM KAYIT</div>
+          </div>
+          <div class="stat-card clickable" onclick="applyQuickFaultFilter('OPEN')">
+            <div class="stat-val" style="color:var(--danger)" id="fStatOpen">0</div>
+            <div class="stat-lbl">AÇIK / İŞLEMDE</div>
+          </div>
+          <div class="stat-card clickable" onclick="applyQuickFaultFilter('INS_WAIT')">
+            <div class="stat-val" style="color:var(--purple)" id="fStatInsWait">0</div>
+            <div class="stat-lbl">SİGORTA BEKLEYEN</div>
+          </div>
+          <div class="stat-card clickable" onclick="applyQuickFaultFilter('NO_REPORT')">
+            <div class="stat-val" style="color:var(--warn)" id="fStatNoReport">0</div>
+            <div class="stat-lbl">RAPORU AÇILMAMIŞ</div>
+          </div>
+          <div class="stat-card clickable" onclick="applyQuickFaultFilter('OVER_7')">
+            <div class="stat-val" style="color:#991b1b" id="fStatOver7">0</div>
+            <div class="stat-lbl">7+ GÜNDÜR AÇIK</div>
+          </div>
+        </div>
+
+        <div class="toolbar-panel">
+          <div class="search-row">
+            <input type="text" id="fSearchInput" placeholder="Arıza ID, cihaz, seri no, konum, rapor/dosya no ara..." oninput="renderFaults()" />
+            <button class="btn-dark" onclick="openScanner('faultSearch')">📷 Tara</button>
+          </div>
+          <div class="filter-grid">
+            <select id="fStatusFilter" onchange="renderFaults()">
+              <option value="ALL">Tüm Arıza Durumları</option>
+              <option value="ACTIVE_ONLY">Açık / İşlemde (Tümü)</option>
+              <option value="Açık">Açık</option>
+              <option value="Serviste">Serviste</option>
+              <option value="Parça Bekliyor">Parça Bekliyor</option>
+              <option value="Kapatıldı">Kapatıldı</option>
+            </select>
+            <select id="fPriorityFilter" onchange="renderFaults()">
+              <option value="ALL">Tüm Öncelikler</option>
+              <option value="Kritik">Kritik</option>
+              <option value="Orta">Orta</option>
+              <option value="Düşük">Düşük</option>
+            </select>
+            <select id="fReportFilter" onchange="renderFaults()">
+              <option value="ALL">Rapor: Tümü</option>
+              <option value="Hayır">Rapor Açılmamış</option>
+              <option value="Evet">Rapor Açılmış</option>
+            </select>
+            <select id="fInsFilter" onchange="renderFaults()">
+              <option value="ALL">Sigorta: Tümü</option>
+              <option value="Gerekli Değil">Gerekli Değil</option>
+              <option value="Bekliyor">Bildirim Bekliyor</option>
+              <option value="Yapıldı">Bildirim Yapıldı</option>
+              <option value="Sonuçlandı">Sonuçlandı</option>
+            </select>
+          </div>
+          <div class="action-row">
+            <button class="btn-outline btn-sm" onclick="resetFaultFilters()">Filtreleri Temizle</button>
+            <button class="btn-primary" style="width:auto;background:var(--danger);" onclick="openNewFaultModal('')">+ Yeni Arıza Kaydı</button>
+          </div>
+        </div>
+
+        <div id="faultList"></div>
+      </section>
     </div>
   </div>
 
@@ -320,7 +490,7 @@
       <p id="appModalDesc" style="font-size:13px;color:var(--muted);margin-top:0;"></p>
       <input type="hidden" id="appSiraNo" />
       <div class="form-group">
-        <label>Kullanıldığı Yer (Hızlı Seç veya Yaz)</label>
+        <label>Kullanıldığı Yer / Oda (Hızlı Seç veya Yaz)</label>
         <input type="text" id="appYer" placeholder="Örn: Kule, Teknik Blok, Verici İstasyonu..." />
         <div class="loc-chips" id="appLocChips"></div>
       </div>
@@ -337,7 +507,7 @@
         <label>Açıklama / Not (İsteğe Bağlı)</label>
         <input type="text" id="appAciklama" placeholder="Örn: Rack kabin 2. raf, etiket sağlam..." />
       </div>
-      <button class="btn-success" style="width:100%" onclick="submitApprove()">Fiziki Olarak Gördüm ve Onaylıyorum</button>
+      <button class="btn-success" style="width:100%" onclick="submitApprove(this)">Fiziki Olarak Gördüm ve Onaylıyorum</button>
     </div>
   </div>
 
@@ -354,23 +524,25 @@
         <label>Cihaz Türü *</label>
         <input type="text" id="editTur" placeholder="Örn: VHF TELSİZ (HAVA-YER) — ALICI TELSİZ" />
       </div>
-      <div class="form-group">
-        <label>Marka *</label>
-        <input type="text" id="editMarka" placeholder="Örn: JOTRON" />
-      </div>
-      <div class="form-group">
-        <label>Model *</label>
-        <input type="text" id="editModel" placeholder="Örn: RA-7203" />
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Marka *</label>
+          <input type="text" id="editMarka" placeholder="Örn: JOTRON" />
+        </div>
+        <div class="form-group">
+          <label>Model *</label>
+          <input type="text" id="editModel" placeholder="Örn: RA-7203" />
+        </div>
       </div>
       <div class="form-group">
         <label>Seri Numarası</label>
-        <div class="search-row">
+        <div class="search-row" style="margin-bottom:0;">
           <input type="text" id="editSeri" placeholder="Cihaz üzerindeki seri numarası" />
           <button type="button" class="btn-dark" onclick="openScanner('editSeri')">📷 Okut</button>
         </div>
       </div>
       <div class="form-group">
-        <label>Kullanıldığı Yer</label>
+        <label>Kullanıldığı Yer / Oda</label>
         <input type="text" id="editYer" placeholder="Bulunduğu lokasyon / oda" />
         <div class="loc-chips" id="editLocChips"></div>
       </div>
@@ -393,11 +565,259 @@
           Eklerken fiziki sayımını da onaylı olarak işaretle
         </label>
       </div>
-      <button class="btn-primary" onclick="submitItemForm()">Kaydet</button>
+      <button class="btn-primary" onclick="submitItemForm(this)">Kaydet</button>
     </div>
   </div>
 
-  <!-- KULLANICI PROFİL MODALI (KENDİ BİLGİLERİNİ DÜZENLEME) -->
+  <!-- YENİ ARIZA KAYDI MODALI -->
+  <div class="modal-backdrop" id="newFaultModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Yeni Arıza Kaydı Aç</h3>
+        <button class="btn-outline btn-sm" onclick="closeModal('newFaultModal')">Kapat</button>
+      </div>
+      <div class="form-group">
+        <label>Envanterden Cihaz Seç</label>
+        <select id="nfDeviceSelect" onchange="onSelectFaultDevice()">
+          <option value="">-- Envanter dışı / serbest cihaz --</option>
+        </select>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Cihaz Bilgisi (Marka / Model) *</label>
+          <input type="text" id="nfCihazBilgi" placeholder="Örn: JOTRON RA-7203" />
+        </div>
+        <div class="form-group">
+          <label>Seri Numarası</label>
+          <input type="text" id="nfSeriNo" placeholder="Seri numarası" />
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Bulunduğu Yer / Oda</label>
+          <input type="text" id="nfYer" placeholder="Örn: Verici İstasyonu" />
+        </div>
+        <div class="form-group">
+          <label>Arıza Tarihi / Saati</label>
+          <input type="datetime-local" id="nfTarih" />
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Öncelik</label>
+          <select id="nfOncelik" onchange="toggleNotifyOption()">
+            <option value="Orta">Orta</option>
+            <option value="Kritik">Kritik</option>
+            <option value="Düşük">Düşük</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Genel Durum</label>
+          <select id="nfDurum">
+            <option value="Açık">Açık</option>
+            <option value="Serviste">Serviste</option>
+            <option value="Parça Bekliyor">Parça Bekliyor</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Arıza Açıklaması / Belirtiler *</label>
+        <textarea id="nfAciklama" rows="2" placeholder="Arızayı detaylı yazın..."></textarea>
+      </div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;" />
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Rapor / Arıza Kaydı Açıldı mı?</label>
+          <select id="nfRaporAcildi">
+            <option value="Hayır">Hayır</option>
+            <option value="Evet">Evet</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Rapor / Kayıt No</label>
+          <input type="text" id="nfRaporNo" placeholder="Varsa kayıt numarası" />
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Sigorta Bildirimi Durumu</label>
+          <select id="nfSigortaDurum">
+            <option value="Gerekli Değil">Gerekli Değil</option>
+            <option value="Bekliyor">Bekliyor</option>
+            <option value="Yapıldı">Yapıldı</option>
+            <option value="Sonuçlandı">Sonuçlandı</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Sigorta Bildirim Tarihi</label>
+          <input type="date" id="nfSigortaTarih" />
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Sigorta Dosya / Hasar No</label>
+          <input type="text" id="nfSigortaDosya" placeholder="Varsa dosya no" />
+        </div>
+        <div class="form-group">
+          <label>Drive Belge / Fotoğraf Linki</label>
+          <input type="url" id="nfBelgeLink" placeholder="https://drive.google.com/..." />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Sigorta Notu</label>
+        <input type="text" id="nfSigortaNot" placeholder="Eksper, hasar veya poliçe notu" />
+      </div>
+      <div class="form-group hidden" id="nfNotifyWrap">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--danger);">
+          <input type="checkbox" id="nfNotifyAdmins" style="width:auto;" />
+          Yöneticilere kritik arıza e-postası gönder (kota uygunsa)
+        </label>
+      </div>
+      <button class="btn-primary" style="background:var(--danger);" onclick="submitNewFault(this)">Arıza Kaydını Oluştur</button>
+    </div>
+  </div>
+
+  <!-- ARIZA DETAY & MÜDAHALE GEÇMİŞİ MODALI -->
+  <div class="modal-backdrop" id="faultDetailModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="fdModalTitle">Arıza Detayı</h3>
+        <button class="btn-outline btn-sm" onclick="closeModal('faultDetailModal')">Kapat</button>
+      </div>
+      <div id="fdDeviceSummary" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:9px 11px;font-size:12px;margin-bottom:10px;"></div>
+      <div class="tab-bar">
+        <button class="tab-btn active" id="fdTabEditBtn" onclick="switchFaultDetailTab('edit')">Detay / Rapor / Sigorta</button>
+        <button class="tab-btn" id="fdTabLogBtn" onclick="switchFaultDetailTab('actions')">Müdahale Geçmişi</button>
+      </div>
+
+      <!-- TAB: DETAY & GÜNCELLE -->
+      <div id="fdEditTab">
+        <input type="hidden" id="fdFaultId" />
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Genel Durum</label>
+            <select id="fdDurum" onchange="toggleInvSyncRow()">
+              <option value="Açık">Açık</option>
+              <option value="Serviste">Serviste</option>
+              <option value="Parça Bekliyor">Parça Bekliyor</option>
+              <option value="Kapatıldı">Kapatıldı</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Öncelik</label>
+            <select id="fdOncelik">
+              <option value="Kritik">Kritik</option>
+              <option value="Orta">Orta</option>
+              <option value="Düşük">Düşük</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group hidden" id="fdInvSyncWrap">
+          <label style="color:var(--success);">Kapatırken Envanter Fiziki Durumu</label>
+          <select id="fdInvSync">
+            <option value="Çalışır / Sağlam">Çalışır / Sağlam olarak güncelle (önerilen)</option>
+            <option value="Hurda / Kullanım Dışı">Hurda / Kullanım Dışı yap</option>
+            <option value="SKIP">Envanter durumuna dokunma</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Arıza Tarihi</label>
+          <input type="text" id="fdTarih" placeholder="GG.AA.YYYY SS:DD" />
+        </div>
+        <div class="form-group">
+          <label>Arıza Açıklaması</label>
+          <textarea id="fdAciklama" rows="2"></textarea>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Rapor / Kayıt Açıldı mı?</label>
+            <select id="fdRaporAcildi">
+              <option value="Hayır">Hayır</option>
+              <option value="Evet">Evet</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Rapor / Kayıt No</label>
+            <input type="text" id="fdRaporNo" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Sigorta Durumu</label>
+            <select id="fdSigortaDurum">
+              <option value="Gerekli Değil">Gerekli Değil</option>
+              <option value="Bekliyor">Bekliyor</option>
+              <option value="Yapıldı">Yapıldı</option>
+              <option value="Sonuçlandı">Sonuçlandı</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Sigorta Bildirim Tarihi</label>
+            <input type="date" id="fdSigortaTarih" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Sigorta Dosya No</label>
+            <input type="text" id="fdSigortaDosya" />
+          </div>
+          <div class="form-group">
+            <label>Drive Belge / Foto Linki</label>
+            <input type="url" id="fdBelgeLink" placeholder="https://drive.google.com/..." />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Sigorta Notu</label>
+          <input type="text" id="fdSigortaNot" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-primary" style="flex:2;" onclick="submitUpdateFault(this)">Güncellemeleri Kaydet</button>
+          <button class="btn-danger hidden" id="fdDeleteBtn" style="flex:1;" onclick="deleteCurrentFault()">Kaydı Sil</button>
+        </div>
+      </div>
+
+      <!-- TAB: MÜDAHALE GEÇMİŞİ -->
+      <div id="fdActionsTab" class="hidden">
+        <div style="background:#f8fafc;padding:11px;border-radius:10px;border:1px solid var(--border);margin-bottom:12px;">
+          <div style="font-weight:700;font-size:12px;margin-bottom:8px;">+ Yeni Müdahale / İşlem Adımı Ekle</div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <select id="faTur">
+                <option value="Yerinde Onarım">Yerinde Onarım</option>
+                <option value="Parça Değişimi">Parça Değişimi</option>
+                <option value="Dış Servise Sevk">Dış Servise Sevk</option>
+                <option value="Rapor / Tutanak">Rapor / Tutanak</option>
+                <option value="Sigorta İşlemi">Sigorta İşlemi</option>
+                <option value="Kontrol / Test">Kontrol / Test</option>
+                <option value="Kapanış">Kapanış</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <input type="text" id="faParca" placeholder="Parça / Maliyet (isteğe bağlı)" />
+            </div>
+          </div>
+          <div class="form-group">
+            <textarea id="faNot" rows="2" placeholder="Kim ne işlem yaptı, sonuç nedir?"></textarea>
+          </div>
+          <button class="btn-primary btn-sm" onclick="submitFaultAction(this)">İşlemi Kaydet</button>
+        </div>
+        <div id="fdTimelineContainer" style="max-height:300px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CİHAZ SİCİL GEÇMİŞİ MODALI -->
+  <div class="modal-backdrop" id="deviceHistoryModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="dhTitle">Cihaz Arıza Sicili</h3>
+        <button class="btn-outline btn-sm" onclick="closeModal('deviceHistoryModal')">Kapat</button>
+      </div>
+      <div id="dhBody"></div>
+    </div>
+  </div>
+
+  <!-- KULLANICI PROFİL MODALI -->
   <div class="modal-backdrop" id="profileModal">
     <div class="modal">
       <div class="modal-header">
@@ -409,7 +829,7 @@
         <input type="text" id="profUsername" />
       </div>
       <div class="form-group">
-        <label>Ad Soyad (Sayım kayıtlarında görünecek isim)</label>
+        <label>Ad Soyad (Sayım & arıza kayıtlarında görünecek isim)</label>
         <input type="text" id="profFullName" />
       </div>
       <div class="form-group">
@@ -426,7 +846,7 @@
         <label>Yeni Şifre</label>
         <input type="password" id="profNewPass" placeholder="En az 4 karakter" />
       </div>
-      <button class="btn-primary" onclick="submitOwnProfile()">Bilgilerimi Kaydet</button>
+      <button class="btn-primary" onclick="submitOwnProfile(this)">Bilgilerimi Kaydet</button>
     </div>
   </div>
 
@@ -434,54 +854,58 @@
   <div class="modal-backdrop" id="reportModal">
     <div class="modal">
       <div class="modal-header">
-        <h3>Sayım Raporu ve Resmi Tutanak</h3>
+        <h3>Raporlar ve Resmi Tutanaklar</h3>
         <button class="btn-outline btn-sm" onclick="closeModal('reportModal')">Kapat</button>
       </div>
-      <p style="font-size:13px;color:var(--muted);margin-top:0;">
-        Mevcut sayım verilerini Excel dosyası olarak indirebilir veya imzaya hazır resmi A4 sayım tutanağı yazdırabilirsiniz.
-      </p>
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <button class="btn-success" onclick="exportToExcel()">📊 Excel Olarak İndir (.xlsx)</button>
-        <button class="btn-dark" onclick="printOfficialReport()">🖨️ Resmi Sayım Tutanağı Yazdır / PDF Kaydet</button>
+      <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">ENVANTER & KONUM RAPORLARI</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+        <button class="btn-success" onclick="exportInventoryExcel()">📊 Envanter + Oda Özeti Excel (.xlsx)</button>
+        <button class="btn-dark" onclick="printInventoryReport()">🖨️ Resmi Sayım Tutanağı (A4 / PDF)</button>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">ARIZA, MÜDAHALE & SİGORTA RAPORLARI</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn-primary" onclick="exportFaultsExcel()">📊 Arıza & Müdahale Excel (.xlsx)</button>
+        <button class="btn-outline" onclick="printFaultsReport()">🖨️ Arıza & Sigorta Tutanağı (A4 / PDF)</button>
       </div>
     </div>
   </div>
 
-  <!-- YÖNETİCİ PANELİ (EKİP YÖNETİMİ + İŞLEM GEÇMİŞİ LOG) -->
+  <!-- YÖNETİCİ PANELİ -->
   <div class="modal-backdrop" id="adminModal">
     <div class="modal">
       <div class="modal-header">
         <h3>Yönetici Kontrol Paneli</h3>
         <button class="btn-outline btn-sm" onclick="closeModal('adminModal')">Kapat</button>
       </div>
-
+      <div class="quota-banner" id="mailQuotaBanner">Kalan günlük e-posta kotası kontrol ediliyor...</div>
       <div class="tab-bar">
         <button class="tab-btn active" id="tabUsersBtn" onclick="switchAdminTab('users')">Ekip & Yetkiler</button>
         <button class="tab-btn" id="tabLogsBtn" onclick="switchAdminTab('logs')">İşlem Geçmişi (Log)</button>
       </div>
 
-      <!-- SEKME 1: EKİP YÖNETİMİ -->
       <div id="adminUsersTab">
         <div style="background:#f8fafc;padding:12px;border-radius:12px;margin-bottom:14px;border:1px solid var(--border);">
           <div style="font-weight:700;font-size:13px;margin-bottom:8px;">+ Sisteme Yeni Yetkili Gmail / Kişi Ekle</div>
-          <div class="form-group"><input type="text" id="newUName" placeholder="Kullanıcı adı (örn: ahmet.yilmaz)" /></div>
-          <div class="form-group"><input type="text" id="newFullName" placeholder="Ad Soyad (örn: Ahmet Yılmaz)" /></div>
-          <div class="form-group"><input type="email" id="newUEmail" placeholder="Gmail Adresi (örn: ahmet@gmail.com)" /></div>
-          <div class="form-group"><input type="text" id="newUPass" placeholder="İlk giriş şifresi" /></div>
+          <div class="form-row-2">
+            <div class="form-group"><input type="text" id="newUName" placeholder="Kullanıcı adı" /></div>
+            <div class="form-group"><input type="text" id="newFullName" placeholder="Ad Soyad" /></div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group"><input type="email" id="newUEmail" placeholder="ornek@gmail.com" /></div>
+            <div class="form-group"><input type="text" id="newUPass" placeholder="İlk giriş şifresi" /></div>
+          </div>
           <div class="form-group">
             <select id="newURole">
-              <option value="Personel">Personel (Sayım + Düzenleme + Ekleme)</option>
+              <option value="Personel">Personel (Sayım + Arıza + Düzenleme)</option>
               <option value="Yönetici">Yönetici (Tam Yetki + Silme + Ekip Yönetimi)</option>
             </select>
           </div>
-          <button class="btn-primary btn-sm" style="width:100%" onclick="addNewUser()">Kullanıcıyı Sisteme Dahil Et</button>
+          <button class="btn-primary btn-sm" style="width:100%" onclick="addNewUser(this)">Kullanıcıyı Sisteme Dahil Et</button>
         </div>
-
         <div style="font-weight:700;font-size:13px;margin-bottom:8px;">Kayıtlı Ekip Listesi</div>
         <div id="userListContainer"></div>
       </div>
 
-      <!-- SEKME 2: İŞLEM GEÇMİŞİ LOG -->
       <div id="adminLogsTab" class="hidden">
         <div class="form-group">
           <input type="text" id="logSearchInput" placeholder="Kişi, işlem türü veya seri no ara..." oninput="renderLogs()" />
@@ -491,7 +915,7 @@
     </div>
   </div>
 
-  <!-- KULLANICI DÜZENLEME MODALI (YÖNETİCİ İÇİN) -->
+  <!-- KULLANICI DÜZENLEME MODALI -->
   <div class="modal-backdrop" id="editUserModal">
     <div class="modal">
       <div class="modal-header">
@@ -499,37 +923,41 @@
         <button class="btn-outline btn-sm" onclick="closeModal('editUserModal')">Kapat</button>
       </div>
       <input type="hidden" id="euOriginalUsername" />
-      <div class="form-group">
-        <label>Kullanıcı Adı</label>
-        <input type="text" id="euUsername" />
-      </div>
-      <div class="form-group">
-        <label>Ad Soyad</label>
-        <input type="text" id="euFullName" />
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Kullanıcı Adı</label>
+          <input type="text" id="euUsername" />
+        </div>
+        <div class="form-group">
+          <label>Ad Soyad</label>
+          <input type="text" id="euFullName" />
+        </div>
       </div>
       <div class="form-group">
         <label>Yetkili Gmail / E-posta Adresi</label>
-        <input type="email" id="euEmail" placeholder="kullanici@gmail.com" />
+        <input type="email" id="euEmail" />
       </div>
       <div class="form-group">
         <label>Şifre (Sıfırlamak için yeni şifre yazın)</label>
         <input type="text" id="euPassword" />
       </div>
-      <div class="form-group">
-        <label>Yetki Rolü</label>
-        <select id="euRole">
-          <option value="Personel">Personel</option>
-          <option value="Yönetici">Yönetici</option>
-        </select>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Yetki Rolü</label>
+          <select id="euRole">
+            <option value="Personel">Personel</option>
+            <option value="Yönetici">Yönetici</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Hesap Durumu</label>
+          <select id="euStatus">
+            <option value="Aktif">Aktif</option>
+            <option value="Pasif">Pasif</option>
+          </select>
+        </div>
       </div>
-      <div class="form-group">
-        <label>Hesap Durumu</label>
-        <select id="euStatus">
-          <option value="Aktif">Aktif (Giriş Yapabilir)</option>
-          <option value="Pasif">Pasif (Giriş Engelli)</option>
-        </select>
-      </div>
-      <button class="btn-primary" onclick="submitEditUser()">Değişiklikleri Kaydet</button>
+      <button class="btn-primary" onclick="submitEditUser(this)">Değişiklikleri Kaydet</button>
     </div>
   </div>
 
@@ -538,7 +966,7 @@
 
 <script>
   // BURAYA APPS SCRIPT WEB UYGULAMASI URL'SİNİ YAPIŞTIRIN:
-  const API_URL = 'https://script.google.com/macros/s/AKfycbyWG5jOhIzX3tKo_a3SjpG30UyzN4skwDRpLsCb4W7FFgjLAP8VKzFb2hE0uLjIQLg/exec';
+  const API_URL = 'BURAYA_APPS_SCRIPT_WEB_APP_URL_YAPISTIRIN';
 
   const DEFAULT_LOCATIONS = [
     'Kule',
@@ -548,13 +976,26 @@
     'SSR / Radar',
     'Depo'
   ];
+  const AUTO_REFRESH_MS = 60000; // Google kotası için 60 saniye
+  const EMPTY_LOC_KEY = '__EMPTY__';
+  const EMPTY_LOC_LABEL = 'Konumu Belirtilmemiş';
 
   let authToken = null;
   let currentUser = null;
   let allItems = [];
+  let allFaults = [];
+  let allFaultActions = [];
   let allUsers = [];
   let allLogs = [];
-  let viewMode = 'card';
+  let mailQuota = null;
+
+  let activeSection = 'inventory'; // 'inventory' | 'faults'
+  let viewMode = 'card'; // 'card' | 'table' | 'location'
+  let expandedRooms = new Set();
+  let roomsInitialized = false;
+  let locChipList = [];
+  let lastFetchTs = 0;
+
   let autoRefreshTimer = null;
   let otpCountdownTimer = null;
   let html5QrScanner = null;
@@ -567,13 +1008,54 @@
     setTimeout(() => { t.style.display = 'none'; }, 3600);
   }
 
+  function safeUrl(url) {
+    const u = String(url || '').trim();
+    if (!u) return '';
+    return /^https?:\/\//i.test(u) ? u : '';
+  }
+
+  function escapeHtml(str) {
+    return String(str === undefined || str === null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function daysSinceTr(dateStr) {
+    if (!dateStr) return 0;
+    const s = String(dateStr).trim();
+    let d = null;
+    const m1 = s.match(/^(\d{2})\.(\d{2})\.(\d{4})(?:\s+(\d{2}):(\d{2}))?/);
+    if (m1) {
+      d = new Date(Number(m1[3]), Number(m1[2]) - 1, Number(m1[1]), Number(m1[4] || 0), Number(m1[5] || 0));
+    } else {
+      const m2 = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m2) d = new Date(Number(m2[1]), Number(m2[2]) - 1, Number(m2[3]));
+    }
+    if (!d || isNaN(d.getTime())) return 0;
+    return Math.max(0, Math.floor((Date.now() - d.getTime()) / (1000 * 60 * 60 * 24)));
+  }
+
+  function toNowDatetimeLocal() {
+    const now = new Date();
+    const off = now.getTimezoneOffset() * 60000;
+    return new Date(now.getTime() - off).toISOString().slice(0, 16);
+  }
+
+  function formatDatetimeLocalToTr(val) {
+    if (!val) return '';
+    const m = val.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    if (!m) return val;
+    return `${m[3]}.${m[2]}.${m[1]} ${m[4]}:${m[5]}`;
+  }
+
   async function apiCall(payload) {
     if (API_URL.includes('BURAYA_APPS_SCRIPT')) {
       throw new Error('Lütfen index.html içindeki API_URL alanına Apps Script bağlantınızı yapıştırın.');
     }
-    if (authToken) {
-      payload.authToken = authToken;
-    }
+    if (authToken) payload.authToken = authToken;
     const res = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -603,6 +1085,15 @@
     }
   };
 
+  // Sekme tekrar görünür olunca 60 sn geçtiyse sessizce yenile
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && currentUser && !document.querySelector('.modal-backdrop.open')) {
+      if (Date.now() - lastFetchTs > AUTO_REFRESH_MS) {
+        loadData(true, false);
+      }
+    }
+  });
+
   // --- 2 AŞAMALI GİRİŞ (GMAIL OTP) ---
   async function requestOtp(isResend = false) {
     const identifier = document.getElementById('loginIdentifier').value.trim();
@@ -621,25 +1112,17 @@
     btn.textContent = 'Gmail kontrol ediliyor...';
 
     try {
-      const res = await apiCall({
-        action: 'requestLoginOtp',
-        identifier,
-        password,
-        setupEmail
-      });
-
+      const res = await apiCall({ action: 'requestLoginOtp', identifier, password, setupEmail });
       if (!res.success) {
         errEl.textContent = res.message;
         return;
       }
-
       if (res.needEmailSetup) {
         document.getElementById('adminSetupEmailWrap').classList.remove('hidden');
         errEl.style.color = '#1d4ed8';
         errEl.textContent = res.message;
         return;
       }
-
       errEl.style.color = 'var(--danger)';
       document.getElementById('loginStep1').classList.add('hidden');
       document.getElementById('loginStep2').classList.remove('hidden');
@@ -739,51 +1222,94 @@
     document.getElementById('loginScreen').classList.add('hidden');
     document.getElementById('appScreen').classList.remove('hidden');
     updateHeaderUserBadge();
-    loadData(false);
+    loadData(false, false);
 
     if (autoRefreshTimer) clearInterval(autoRefreshTimer);
     autoRefreshTimer = setInterval(() => {
-      const anyModalOpen = document.querySelector('.modal-backdrop.open');
-      if (currentUser && !anyModalOpen) {
-        loadData(true);
+      if (document.hidden || !currentUser) return;
+      if (!document.querySelector('.modal-backdrop.open')) {
+        loadData(true, false);
       }
-    }, 15000);
+    }, AUTO_REFRESH_MS);
   }
 
   function updateHeaderUserBadge() {
     document.getElementById('userBadge').textContent =
       `${currentUser.fullName} (${currentUser.role}) • ${currentUser.email || ''}`;
-    if (currentUser.role === 'Yönetici') {
-      document.getElementById('adminTabBtn').classList.remove('hidden');
-    } else {
-      document.getElementById('adminTabBtn').classList.add('hidden');
-    }
+    document.getElementById('adminTabBtn').classList.toggle('hidden', currentUser.role !== 'Yönetici');
   }
 
-  async function loadData(silent = false) {
+  function switchMainSection(sec) {
+    activeSection = sec;
+    document.getElementById('tabNavInventory').classList.toggle('active', sec === 'inventory');
+    document.getElementById('tabNavFaults').classList.toggle('active', sec === 'faults');
+    document.getElementById('inventorySection').classList.toggle('hidden', sec !== 'inventory');
+    document.getElementById('faultsSection').classList.toggle('hidden', sec !== 'faults');
+    if (sec === 'faults') renderFaults();
+    else renderInventory();
+  }
+
+  async function loadData(silent = false, includeAdmin = false) {
     if (!silent) showToast('Veriler güncelleniyor...');
     try {
-      const res = await apiCall({ action: 'getData' });
+      const res = await apiCall({ action: 'getData', includeAdmin });
       if (!res.success) {
         if (!silent && !res.authError) showToast(res.message);
         return;
       }
+      lastFetchTs = Date.now();
       allItems = res.items || [];
-      allUsers = res.users || [];
-      allLogs = res.logs || [];
-      updateDashboard();
-      populateTypeFilter();
-      renderList();
-      if (currentUser && currentUser.role === 'Yönetici') {
-        renderUsers();
-        renderLogs();
-      }
+      allFaults = res.faults || [];
+      allFaultActions = res.faultActions || [];
+      if (res.users) allUsers = res.users;
+      if (res.logs) allLogs = res.logs;
+      if (res.mailQuota !== undefined) mailQuota = res.mailQuota;
+
+      updateNavBadges();
+      updateInventoryDashboard();
+      updateFaultDashboard();
+      populateFilters();
+      renderInventory();
+      renderFaults();
     } catch (e) {
       if (!silent) showToast(e.message);
     }
   }
 
-  function updateDashboard() {
+  async function refreshAdminData() {
+    const banner = document.getElementById('mailQuotaBanner');
+    banner.textContent = 'Yönetici verileri yükleniyor...';
+    const res = await apiCall({ action: 'getAdminData' });
+    if (!res.success) {
+      if (!res.authError) showToast(res.message);
+      return;
+    }
+    allUsers = res.users || [];
+    allLogs = res.logs || [];
+    mailQuota = res.mailQuota;
+    banner.textContent = mailQuota !== null
+      ? `Kalan Günlük Google E-posta Kotası: ${mailQuota} adet (2FA girişleri ve kritik bildirimler bu kotadan düşer)`
+      : 'Günlük e-posta kotası bilgisi alınamadı.';
+    renderUsers();
+    renderLogs();
+  }
+
+  function updateNavBadges() {
+    const waitCnt = allItems.filter(x => x.durum !== 'Onaylandı').length;
+    const openFaultCnt = allFaults.filter(x => x.genelDurum !== 'Kapatıldı').length;
+    document.getElementById('navCountInv').textContent = `${allItems.length - waitCnt}/${allItems.length}`;
+    document.getElementById('navCountFault').textContent = openFaultCnt;
+  }
+
+  function getFaultCountBySira(siraNo) {
+    if (!siraNo) return { total: 0, open: 0 };
+    const clean = String(siraNo).trim();
+    const list = allFaults.filter(f => String(f.cihazSiraNo).trim() === clean);
+    return { total: list.length, open: list.filter(f => f.genelDurum !== 'Kapatıldı').length };
+  }
+
+  // ==================== ENVANTER & ODA / KONUM ====================
+  function updateInventoryDashboard() {
     const total = allItems.length;
     const approved = allItems.filter(x => x.durum === 'Onaylandı');
     const done = approved.length;
@@ -810,28 +1336,44 @@
     document.getElementById('teamStats').innerHTML = chipsHtml || '<span style="font-size:11px;color:var(--muted);">Henüz onaylanan cihaz yok.</span>';
   }
 
-  function populateTypeFilter() {
-    const sel = document.getElementById('typeFilter');
-    const prev = sel.value;
-    const types = [...new Set(allItems.map(x => x.cihazTuru).filter(Boolean))];
-    sel.innerHTML = '<option value="ALL">Tüm Cihaz Türleri</option>' +
+  function populateFilters() {
+    const typeSel = document.getElementById('typeFilter');
+    const prevType = typeSel.value;
+    const types = [...new Set(allItems.map(x => x.cihazTuru).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
+    typeSel.innerHTML = '<option value="ALL">Tüm Cihaz Türleri</option>' +
       types.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
-    if (types.includes(prev)) sel.value = prev;
+    if (types.includes(prevType)) typeSel.value = prevType;
+
+    const locSel = document.getElementById('locFilter');
+    const prevLoc = locSel.value;
+    const locs = [...new Set(allItems.map(x => String(x.yer || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
+    const hasEmpty = allItems.some(x => !String(x.yer || '').trim());
+    locSel.innerHTML = '<option value="ALL">Tüm Odalar / Konumlar</option>' +
+      locs.map(l => `<option value="${escapeHtml(l)}">📍 ${escapeHtml(l)}</option>`).join('') +
+      (hasEmpty ? `<option value="${EMPTY_LOC_KEY}">⚠️ ${EMPTY_LOC_LABEL}</option>` : '');
+    if (prevLoc === EMPTY_LOC_KEY && hasEmpty) locSel.value = EMPTY_LOC_KEY;
+    else if (locs.includes(prevLoc)) locSel.value = prevLoc;
   }
 
-  function toggleViewMode() {
-    viewMode = viewMode === 'card' ? 'table' : 'card';
-    document.getElementById('viewToggleBtn').textContent = viewMode === 'card' ? 'Sıralı Liste' : 'Kart Görünümü';
-    renderList();
+  function setViewMode(mode) {
+    viewMode = mode;
+    document.getElementById('viewBtnCard').classList.toggle('active', mode === 'card');
+    document.getElementById('viewBtnTable').classList.toggle('active', mode === 'table');
+    document.getElementById('viewBtnLoc').classList.toggle('active', mode === 'location');
+    renderInventory();
   }
 
-  function renderList() {
+  function getFilteredInventory() {
     const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    const lf = document.getElementById('locFilter').value;
     const st = document.getElementById('statusFilter').value;
     const cd = document.getElementById('condFilter').value;
     const tp = document.getElementById('typeFilter').value;
 
-    const filtered = allItems.filter(item => {
+    return allItems.filter(item => {
+      const cleanLoc = String(item.yer || '').trim();
+      if (lf === EMPTY_LOC_KEY && cleanLoc !== '') return false;
+      if (lf !== 'ALL' && lf !== EMPTY_LOC_KEY && cleanLoc !== lf) return false;
       if (st !== 'ALL' && item.durum !== st) return false;
       if (cd !== 'ALL' && (item.fizikiDurum || 'Çalışır / Sağlam') !== cd) return false;
       if (tp !== 'ALL' && item.cihazTuru !== tp) return false;
@@ -841,122 +1383,216 @@
       }
       return true;
     });
+  }
 
+  function buildDeviceCardHtml(item, isAdmin) {
+    const isOk = item.durum === 'Onaylandı';
+    const fDurum = item.fizikiDurum || 'Çalışır / Sağlam';
+    const isBad = fDurum !== 'Çalışır / Sağlam';
+    const fCnt = getFaultCountBySira(item.siraNo);
+    const siraAttr = escapeHtml(item.siraNo);
+
+    return `
+      <div class="device-card ${isOk ? 'approved' : ''} ${isBad ? 'faulty' : ''}">
+        <div class="card-top">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span class="sira-badge">#${siraAttr}</span>
+            ${fCnt.total > 0 ? `<span class="status-badge ${fCnt.open > 0 ? 'cond-bad' : 'cond-muted'}" style="cursor:pointer;" data-sira="${siraAttr}" onclick="openDeviceHistory(this.dataset.sira)">🔧 ${fCnt.open > 0 ? fCnt.open + ' Açık Arıza' : fCnt.total + ' Sicil'}</span>` : ''}
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="status-badge ${isBad ? 'cond-bad' : 'cond-ok'}">${escapeHtml(fDurum)}</span>
+            <span class="status-badge ${isOk ? 'status-ok' : 'status-wait'}">${isOk ? '✓ Sayıldı' : '⏳ Bekliyor'}</span>
+          </div>
+        </div>
+        <div class="dev-title">${escapeHtml(item.marka)} ${escapeHtml(item.model)}</div>
+        <div class="dev-type">${escapeHtml(item.cihazTuru)}</div>
+        <div class="dev-meta">
+          <div><span>Seri Numarası</span><strong>${escapeHtml(item.seriNo || 'Belirtilmemiş')}</strong></div>
+          <div><span>Kullanıldığı Yer / Oda</span><strong>${escapeHtml(item.yer || 'Belirtilmemiş')}</strong></div>
+          ${item.aciklama ? `<div style="grid-column:1/-1;"><span>Açıklama</span>${escapeHtml(item.aciklama)}</div>` : ''}
+        </div>
+        ${isOk ? `<div class="audit-info">Sayan: ${escapeHtml(item.sayanKisi)} • Tarih: ${escapeHtml(item.sayimTarihi)}</div>` : ''}
+        <div class="card-actions">
+          ${!isOk ? `<button class="btn-success btn-sm" data-sira="${siraAttr}" onclick="openApproveModal(this.dataset.sira)">Onayla</button>` : ''}
+          ${isOk && isAdmin ? `<button class="btn-outline btn-sm" data-sira="${siraAttr}" onclick="unapproveItem(this.dataset.sira)">İptal Et</button>` : ''}
+          <button class="btn-warn btn-sm" data-sira="${siraAttr}" onclick="openNewFaultModal(this.dataset.sira)">⚠️ Arıza</button>
+          <button class="btn-outline btn-sm" data-sira="${siraAttr}" onclick="openEditModal(this.dataset.sira)">Düzenle</button>
+          ${isAdmin ? `<button class="btn-danger btn-sm" data-sira="${siraAttr}" onclick="deleteItem(this.dataset.sira)">Sil</button>` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderInventory() {
+    const filtered = getFilteredInventory();
     const container = document.getElementById('deviceList');
     if (filtered.length === 0) {
-      container.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted);">Kriterlere uygun cihaz bulunamadı.</div>';
+      container.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted);background:#fff;border-radius:14px;border:1px solid var(--border);">Kriterlere uygun cihaz bulunamadı.</div>';
       return;
     }
 
     const isAdmin = currentUser.role === 'Yönetici';
 
+    // 1. SIRALI TABLO GÖRÜNÜMÜ
     if (viewMode === 'table') {
       const rowsHtml = filtered.map(item => {
         const isOk = item.durum === 'Onaylandı';
         const fDurum = item.fizikiDurum || 'Çalışır / Sağlam';
         const isBad = fDurum !== 'Çalışır / Sağlam';
+        const siraAttr = escapeHtml(item.siraNo);
         return `
           <tr class="${isOk ? 'row-approved' : ''}">
-            <td><strong>#${escapeHtml(String(item.siraNo))}</strong></td>
+            <td><strong>#${siraAttr}</strong></td>
             <td><span class="status-badge ${isOk ? 'status-ok' : 'status-wait'}">${isOk ? '✓ Sayıldı' : '⏳ Bekliyor'}</span></td>
-            <td>
-              <strong>${escapeHtml(item.marka)} ${escapeHtml(item.model)}</strong><br/>
-              <span style="color:var(--muted);font-size:11px;">${escapeHtml(item.cihazTuru)}</span>
-            </td>
+            <td><strong>${escapeHtml(item.marka)} ${escapeHtml(item.model)}</strong><br/><span style="color:var(--muted);font-size:11px;">${escapeHtml(item.cihazTuru)}</span></td>
             <td><strong>${escapeHtml(item.seriNo || '-')}</strong></td>
             <td>${escapeHtml(item.yer || '-')}</td>
             <td><span class="status-badge ${isBad ? 'cond-bad' : 'cond-ok'}">${escapeHtml(fDurum)}</span></td>
             <td>${isOk ? `${escapeHtml(item.sayanKisi)}<br/><span style="color:var(--muted);font-size:11px;">${escapeHtml(item.sayimTarihi)}</span>` : '-'}</td>
             <td style="white-space:nowrap;">
-              ${!isOk ? `<button class="btn-success btn-sm" onclick="openApproveModal('${item.siraNo}')">Onayla</button>` : ''}
-              <button class="btn-outline btn-sm" onclick="openEditModal('${item.siraNo}')">Düzenle</button>
-              ${isAdmin ? `<button class="btn-danger btn-sm" onclick="deleteItem('${item.siraNo}')">Sil</button>` : ''}
+              ${!isOk ? `<button class="btn-success btn-xs" data-sira="${siraAttr}" onclick="openApproveModal(this.dataset.sira)">Onayla</button>` : ''}
+              <button class="btn-warn btn-xs" data-sira="${siraAttr}" onclick="openNewFaultModal(this.dataset.sira)">Arıza</button>
+              <button class="btn-outline btn-xs" data-sira="${siraAttr}" onclick="openEditModal(this.dataset.sira)">Düzenle</button>
+              ${isAdmin ? `<button class="btn-danger btn-xs" data-sira="${siraAttr}" onclick="deleteItem(this.dataset.sira)">Sil</button>` : ''}
             </td>
           </tr>
         `;
       }).join('');
-
       container.innerHTML = `
         <div class="table-wrap">
           <table class="compact-table">
             <thead>
-              <tr>
-                <th>Sıra</th>
-                <th>Sayım</th>
-                <th>Cihaz / Tür</th>
-                <th>Seri No</th>
-                <th>Yer</th>
-                <th>Fiziki Durum</th>
-                <th>Sayan / Tarih</th>
-                <th>İşlem</th>
-              </tr>
+              <tr><th>Sıra</th><th>Sayım</th><th>Cihaz / Tür</th><th>Seri No</th><th>Oda / Yer</th><th>Fiziki Durum</th><th>Sayan / Tarih</th><th>İşlem</th></tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
           </table>
+        </div>`;
+      return;
+    }
+
+    // 2. ODA / KONUM BAZLI GRUPLANMIŞ GÖRÜNÜM
+    if (viewMode === 'location') {
+      const groups = {};
+      filtered.forEach(item => {
+        const key = String(item.yer || '').trim() || EMPTY_LOC_KEY;
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(item);
+      });
+      const keys = Object.keys(groups).sort((a, b) => {
+        if (a === EMPTY_LOC_KEY) return 1;
+        if (b === EMPTY_LOC_KEY) return -1;
+        return a.localeCompare(b, 'tr');
+      });
+
+      const q = document.getElementById('searchInput').value.trim();
+      const lf = document.getElementById('locFilter').value;
+      if (!roomsInitialized) {
+        if (keys.length <= 3) keys.forEach(k => expandedRooms.add(k));
+        else if (keys.length > 0) expandedRooms.add(keys[0]);
+        roomsInitialized = true;
+      }
+
+      const jumpChips = keys.map((k, idx) => {
+        const arr = groups[k];
+        const done = arr.filter(x => x.durum === 'Onaylandı').length;
+        const label = k === EMPTY_LOC_KEY ? EMPTY_LOC_LABEL : k;
+        return `<span class="chip chip-btn" data-key="${escapeHtml(k)}" onclick="jumpToRoom(this.dataset.key, ${idx})">📍 ${escapeHtml(label)} (${done}/${arr.length})</span>`;
+      }).join('');
+
+      const groupsHtml = keys.map((k, idx) => {
+        const arr = groups[k];
+        const total = arr.length;
+        const done = arr.filter(x => x.durum === 'Onaylandı').length;
+        const wait = total - done;
+        const bad = arr.filter(x => x.fizikiDurum && x.fizikiDurum !== 'Çalışır / Sağlam').length;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        const label = k === EMPTY_LOC_KEY ? `⚠️ ${EMPTY_LOC_LABEL}` : `📍 ${k}`;
+        const isOpen = Boolean(q || lf !== 'ALL' || expandedRooms.has(k));
+
+        return `
+          <div class="room-group ${isOpen ? 'open' : ''}" id="roomGrp_${idx}">
+            <div class="room-header" data-key="${escapeHtml(k)}" onclick="toggleRoom(this.dataset.key)">
+              <div>
+                <div class="room-title">${escapeHtml(label)}</div>
+                <div class="room-sub">Toplam ${total} cihaz • ${done} sayıldı • ${wait} bekliyor${bad > 0 ? ` • <strong style="color:var(--danger);">${bad} arızalı/etiketsiz</strong>` : ''}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div style="text-align:right;">
+                  <div style="font-size:12px;font-weight:800;color:${pct === 100 ? 'var(--success)' : '#334155'};">%${pct}</div>
+                  <div class="room-mini-prog"><div class="room-mini-fill" style="width:${pct}%"></div></div>
+                </div>
+                <span style="font-size:13px;color:var(--muted);">${isOpen ? '▲' : '▼'}</span>
+              </div>
+            </div>
+            <div class="room-body">
+              ${arr.map(item => buildDeviceCardHtml(item, isAdmin)).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="room-jump-bar">
+          <button class="btn-outline btn-xs" onclick="toggleAllRooms(true)">Tümünü Aç</button>
+          <button class="btn-outline btn-xs" onclick="toggleAllRooms(false)">Tümünü Kapat</button>
+          ${jumpChips}
         </div>
+        ${groupsHtml}
       `;
       return;
     }
 
-    container.innerHTML = filtered.map(item => {
-      const isOk = item.durum === 'Onaylandı';
-      const fDurum = item.fizikiDurum || 'Çalışır / Sağlam';
-      const isBad = fDurum !== 'Çalışır / Sağlam';
-      return `
-        <div class="device-card ${isOk ? 'approved' : ''} ${isBad ? 'faulty' : ''}">
-          <div class="card-top">
-            <span class="sira-badge">#${escapeHtml(String(item.siraNo))}</span>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <span class="status-badge ${isBad ? 'cond-bad' : 'cond-ok'}">${escapeHtml(fDurum)}</span>
-              <span class="status-badge ${isOk ? 'status-ok' : 'status-wait'}">${isOk ? '✓ Sayıldı' : '⏳ Bekliyor'}</span>
-            </div>
-          </div>
-          <div class="dev-title">${escapeHtml(item.marka)} ${escapeHtml(item.model)}</div>
-          <div class="dev-type">${escapeHtml(item.cihazTuru)}</div>
-          <div class="dev-meta">
-            <div><span>Seri Numarası</span><strong>${escapeHtml(item.seriNo || 'Belirtilmemiş')}</strong></div>
-            <div><span>Kullanıldığı Yer</span><strong>${escapeHtml(item.yer || '-')}</strong></div>
-            ${item.aciklama ? `<div style="grid-column:1/-1;"><span>Açıklama</span>${escapeHtml(item.aciklama)}</div>` : ''}
-          </div>
-          ${isOk ? `<div class="audit-info">Sayan: ${escapeHtml(item.sayanKisi)} • Tarih: ${escapeHtml(item.sayimTarihi)}</div>` : ''}
-          <div class="card-actions">
-            ${!isOk ? `<button class="btn-success btn-sm" onclick="openApproveModal('${item.siraNo}')">Sayımı Onayla</button>` : ''}
-            ${isOk && isAdmin ? `<button class="btn-outline btn-sm" onclick="unapproveItem('${item.siraNo}')">Onayı İptal Et</button>` : ''}
-            <button class="btn-outline btn-sm" onclick="openEditModal('${item.siraNo}')">Düzenle</button>
-            ${isAdmin ? `<button class="btn-danger btn-sm" onclick="deleteItem('${item.siraNo}')">Sil</button>` : ''}
-          </div>
-        </div>
-      `;
-    }).join('');
+    // 3. MOBİL KART GÖRÜNÜMÜ
+    container.innerHTML = filtered.map(item => buildDeviceCardHtml(item, isAdmin)).join('');
+  }
+
+  function toggleRoom(key) {
+    if (expandedRooms.has(key)) expandedRooms.delete(key);
+    else expandedRooms.add(key);
+    renderInventory();
+  }
+
+  function toggleAllRooms(openAll) {
+    expandedRooms.clear();
+    if (openAll) {
+      allItems.forEach(item => expandedRooms.add(String(item.yer || '').trim() || EMPTY_LOC_KEY));
+    }
+    renderInventory();
+  }
+
+  function jumpToRoom(key, idx) {
+    expandedRooms.add(key);
+    renderInventory();
+    const el = document.getElementById('roomGrp_' + idx);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   // --- HIZLI LOKASYON ETİKETLERİ ---
   function renderLocationChips(containerId, inputId) {
-    const usedLocs = [...new Set(allItems.map(x => x.yer).filter(Boolean))];
+    const usedLocs = [...new Set(allItems.map(x => String(x.yer || '').trim()).filter(Boolean))];
     const lastLoc = localStorage.getItem('kdm_last_loc');
-    const combined = [...new Set([...(lastLoc ? [lastLoc] : []), ...DEFAULT_LOCATIONS, ...usedLocs])];
+    locChipList = [...new Set([...(lastLoc ? [lastLoc] : []), ...DEFAULT_LOCATIONS, ...usedLocs])];
 
-    document.getElementById(containerId).innerHTML = combined.map(loc => {
+    document.getElementById(containerId).innerHTML = locChipList.map((loc, idx) => {
       const label = (loc === lastLoc) ? `★ ${loc}` : loc;
-      return `<span class="loc-chip" onclick="selectLocation('${inputId}', '${escapeHtml(loc)}')">${escapeHtml(label)}</span>`;
+      return `<span class="loc-chip" data-idx="${idx}" data-target="${inputId}" onclick="selectLocation(this.dataset.target, Number(this.dataset.idx))">${escapeHtml(label)}</span>`;
     }).join('');
   }
 
-  function selectLocation(inputId, loc) {
+  function selectLocation(inputId, idx) {
+    const loc = locChipList[idx] || '';
     document.getElementById(inputId).value = loc;
-    localStorage.setItem('kdm_last_loc', loc);
+    if (loc) localStorage.setItem('kdm_last_loc', loc);
   }
 
   // --- KAMERA İLE BARKOD / QR OKUMA ---
   function openScanner(target) {
     scannerTarget = target;
     document.getElementById('scannerModal').classList.add('open');
-
     if (typeof Html5Qrcode === 'undefined') {
       showToast('Kamera kütüphanesi yüklenemedi, internet bağlantınızı kontrol edin.');
       return;
     }
-
     html5QrScanner = new Html5Qrcode('qrReaderBox');
     html5QrScanner.start(
       { facingMode: 'environment' },
@@ -966,8 +1602,12 @@
         closeScanner();
         if (scannerTarget === 'search') {
           document.getElementById('searchInput').value = cleanCode;
-          renderList();
+          renderInventory();
           showToast('Okunan Seri No: ' + cleanCode);
+        } else if (scannerTarget === 'faultSearch') {
+          document.getElementById('fSearchInput').value = cleanCode;
+          renderFaults();
+          showToast('Arıza arandı: ' + cleanCode);
         } else if (scannerTarget === 'editSeri') {
           document.getElementById('editSeri').value = cleanCode;
           showToast('Seri Numarası eklendi: ' + cleanCode);
@@ -988,9 +1628,9 @@
     }
   }
 
-  // --- SAYIM ONAY & CİHAZ İŞLEMLERİ ---
+  // --- SAYIM ONAY & CİHAZ CRUD ---
   function openApproveModal(siraNo) {
-    const item = allItems.find(x => String(x.siraNo) === String(siraNo));
+    const item = allItems.find(x => String(x.siraNo).trim() === String(siraNo).trim());
     if (!item) return;
     document.getElementById('appSiraNo').value = item.siraNo;
     document.getElementById('appModalTitle').textContent = `#${item.siraNo} Fiziki Sayım Onayı`;
@@ -1002,18 +1642,22 @@
     document.getElementById('approveModal').classList.add('open');
   }
 
-  async function submitApprove() {
+  async function submitApprove(btn) {
     const siraNo = document.getElementById('appSiraNo').value;
     const yer = document.getElementById('appYer').value.trim();
     const fizikiDurum = document.getElementById('appFizikiDurum').value;
     const aciklama = document.getElementById('appAciklama').value.trim();
     if (yer) localStorage.setItem('kdm_last_loc', yer);
-    closeModal('approveModal');
-    showToast('Onay kaydediliyor...');
-    const res = await apiCall({ action: 'approveItem', siraNo, yer, aciklama, fizikiDurum });
-    if (res.authError) return;
-    showToast(res.message);
-    await loadData(true);
+    btn.disabled = true;
+    try {
+      const res = await apiCall({ action: 'approveItem', siraNo, yer, aciklama, fizikiDurum });
+      if (res.authError) return;
+      closeModal('approveModal');
+      showToast(res.message);
+      await loadData(true, false);
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   async function unapproveItem(siraNo) {
@@ -1022,11 +1666,11 @@
     const res = await apiCall({ action: 'unapproveItem', siraNo });
     if (res.authError) return;
     showToast(res.message);
-    await loadData(true);
+    await loadData(true, false);
   }
 
   function openEditModal(siraNo) {
-    const item = allItems.find(x => String(x.siraNo) === String(siraNo));
+    const item = allItems.find(x => String(x.siraNo).trim() === String(siraNo).trim());
     if (!item) return;
     document.getElementById('editMode').value = 'edit';
     document.getElementById('editSiraNo').value = item.siraNo;
@@ -1060,7 +1704,7 @@
     document.getElementById('itemModal').classList.add('open');
   }
 
-  async function submitItemForm() {
+  async function submitItemForm(btn) {
     const mode = document.getElementById('editMode').value;
     const yer = document.getElementById('editYer').value.trim();
     if (yer) localStorage.setItem('kdm_last_loc', yer);
@@ -1080,42 +1724,399 @@
       alert('Cihaz Türü, Marka ve Model alanları zorunludur.');
       return;
     }
-    closeModal('itemModal');
-    showToast('Kaydediliyor...');
-    const res = await apiCall({ action: mode === 'add' ? 'addItem' : 'updateItem', item });
-    if (res.authError) return;
-    showToast(res.message);
-    await loadData(true);
+    btn.disabled = true;
+    try {
+      const res = await apiCall({ action: mode === 'add' ? 'addItem' : 'updateItem', item });
+      if (res.authError) return;
+      closeModal('itemModal');
+      showToast(res.message);
+      await loadData(true, false);
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   async function deleteItem(siraNo) {
     if (!confirm(`DİKKAT: #${siraNo} numaralı cihaz listeden kalıcı olarak silinecek. Onaylıyor musunuz?`)) return;
-    showToast('Siliniyor...');
     const res = await apiCall({ action: 'deleteItem', siraNo });
     if (res.authError) return;
     showToast(res.message);
-    await loadData(true);
+    await loadData(true, false);
   }
 
-  // --- PROFİLİM (KENDİ ADI, E-POSTA, KULLANICI ADI, ŞİFRE) ---
+  // ==================== ARIZA, MÜDAHALE & SİGORTA ====================
+  function updateFaultDashboard() {
+    const total = allFaults.length;
+    const openList = allFaults.filter(f => f.genelDurum !== 'Kapatıldı');
+    const insWait = allFaults.filter(f => f.sigortaDurumu === 'Bekliyor').length;
+    const noRep = allFaults.filter(f => f.raporAcildi !== 'Evet' && f.genelDurum !== 'Kapatıldı').length;
+    const over7 = openList.filter(f => daysSinceTr(f.arizaTarihi) >= 7).length;
+
+    document.getElementById('fStatTotal').textContent = total;
+    document.getElementById('fStatOpen').textContent = openList.length;
+    document.getElementById('fStatInsWait').textContent = insWait;
+    document.getElementById('fStatNoReport').textContent = noRep;
+    document.getElementById('fStatOver7').textContent = over7;
+  }
+
+  function resetFaultFilters() {
+    document.getElementById('fSearchInput').value = '';
+    document.getElementById('fStatusFilter').value = 'ALL';
+    document.getElementById('fPriorityFilter').value = 'ALL';
+    document.getElementById('fReportFilter').value = 'ALL';
+    document.getElementById('fInsFilter').value = 'ALL';
+    renderFaults();
+  }
+
+  function applyQuickFaultFilter(mode) {
+    resetFaultFilters();
+    if (mode === 'OPEN') document.getElementById('fStatusFilter').value = 'ACTIVE_ONLY';
+    if (mode === 'INS_WAIT') document.getElementById('fInsFilter').value = 'Bekliyor';
+    if (mode === 'NO_REPORT') {
+      document.getElementById('fStatusFilter').value = 'ACTIVE_ONLY';
+      document.getElementById('fReportFilter').value = 'Hayır';
+    }
+    if (mode === 'OVER_7') {
+      document.getElementById('fStatusFilter').value = 'ACTIVE_ONLY';
+      renderFaults(true);
+      return;
+    }
+    renderFaults(false);
+  }
+
+  function renderFaults(onlyOver7 = false) {
+    const q = document.getElementById('fSearchInput').value.toLowerCase().trim();
+    const st = document.getElementById('fStatusFilter').value;
+    const pr = document.getElementById('fPriorityFilter').value;
+    const rp = document.getElementById('fReportFilter').value;
+    const ins = document.getElementById('fInsFilter').value;
+
+    const filtered = allFaults.filter(f => {
+      if (st === 'ACTIVE_ONLY' && f.genelDurum === 'Kapatıldı') return false;
+      if (st !== 'ALL' && st !== 'ACTIVE_ONLY' && f.genelDurum !== st) return false;
+      if (pr !== 'ALL' && f.oncelik !== pr) return false;
+      if (rp !== 'ALL' && f.raporAcildi !== rp) return false;
+      if (ins !== 'ALL' && f.sigortaDurumu !== ins) return false;
+      if (onlyOver7 && (f.genelDurum === 'Kapatıldı' || daysSinceTr(f.arizaTarihi) < 7)) return false;
+      if (q) {
+        const hay = `${f.faultId} ${f.cihazSiraNo} ${f.cihazBilgisi} ${f.seriNo} ${f.yer} ${f.bildiren} ${f.aciklama} ${f.raporNo} ${f.sigortaDosyaNo} ${f.sigortaNotu}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const box = document.getElementById('faultList');
+    if (filtered.length === 0) {
+      box.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted);background:#fff;border-radius:14px;border:1px solid var(--border);">Kayıtlı arıza bulunamadı.</div>';
+      return;
+    }
+
+    box.innerHTML = filtered.map(f => {
+      const isClosed = f.genelDurum === 'Kapatıldı';
+      const isService = f.genelDurum === 'Serviste' || f.genelDurum === 'Parça Bekliyor';
+      const age = isClosed ? 0 : daysSinceTr(f.arizaTarihi);
+      const docUrl = safeUrl(f.belgeLink);
+      const actCount = allFaultActions.filter(a => a.faultId === f.faultId).length;
+      const fidAttr = escapeHtml(f.faultId);
+
+      const prioCls = f.oncelik === 'Kritik' ? 'cond-bad' : (f.oncelik === 'Düşük' ? 'cond-ok' : 'status-wait');
+      const insCls = f.sigortaDurumu === 'Bekliyor' ? 'cond-purple' : (f.sigortaDurumu === 'Yapıldı' || f.sigortaDurumu === 'Sonuçlandı' ? 'status-ok' : 'cond-muted');
+
+      return `
+        <div class="fault-card ${isClosed ? 'closed' : (isService ? 'service' : '')}">
+          <div class="card-top">
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <span class="sira-badge">${fidAttr}</span>
+              <span class="status-badge ${prioCls}">${escapeHtml(f.oncelik)}</span>
+              ${!isClosed && age >= 7 ? `<span class="status-badge cond-bad">⏱ ${age} gündür açık</span>` : ''}
+            </div>
+            <span class="status-badge ${isClosed ? 'status-ok' : (isService ? 'cond-purple' : 'cond-bad')}">${escapeHtml(f.genelDurum)}</span>
+          </div>
+          <div class="dev-title">${escapeHtml(f.cihazBilgisi)} ${f.cihazSiraNo ? `<small style="color:var(--muted);font-weight:500;">(#${escapeHtml(f.cihazSiraNo)})</small>` : ''}</div>
+          <div style="font-size:13px;color:#334155;margin:4px 0;">${escapeHtml(f.aciklama)}</div>
+          <div class="fault-meta">
+            <div><span>Seri No</span><strong>${escapeHtml(f.seriNo || '-')}</strong></div>
+            <div><span>Konum / Oda</span><strong>${escapeHtml(f.yer || '-')}</strong></div>
+            <div><span>Arıza Tarihi</span><strong>${escapeHtml(f.arizaTarihi || '-')}</strong></div>
+            <div><span>Rapor / Kayıt</span><strong>${f.raporAcildi === 'Evet' ? `✓ Açıldı (${escapeHtml(f.raporNo || 'No yok')})` : '⚠️ Açılmadı'}</strong></div>
+            <div><span>Sigorta Durumu</span><span class="status-badge ${insCls}" style="display:inline-block;margin-top:2px;">${escapeHtml(f.sigortaDurumu)}${f.sigortaTarihi ? ' • ' + escapeHtml(f.sigortaTarihi) : ''}</span></div>
+            <div><span>Bildiren</span><strong>${escapeHtml(f.bildiren || '-')}</strong></div>
+          </div>
+          ${f.sonIslem ? `<div style="font-size:11px;color:var(--muted);margin-top:6px;">Son işlem: ${escapeHtml(f.sonIslem)}</div>` : ''}
+          <div class="card-actions">
+            <button class="btn-primary btn-sm" data-fid="${fidAttr}" onclick="openFaultDetail(this.dataset.fid, 'edit')">Detay / Rapor / Sigorta</button>
+            <button class="btn-outline btn-sm" data-fid="${fidAttr}" onclick="openFaultDetail(this.dataset.fid, 'actions')">Müdahaleler (${actCount})</button>
+            ${docUrl ? `<a href="${escapeHtml(docUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;flex:0 0 auto;"><button type="button" class="btn-outline btn-sm">📎 Belge</button></a>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openNewFaultModal(preSiraNo) {
+    const sel = document.getElementById('nfDeviceSelect');
+    sel.innerHTML = '<option value="">-- Envanter dışı / serbest cihaz --</option>' +
+      allItems.map(i => `<option value="${escapeHtml(i.siraNo)}">#${escapeHtml(i.siraNo)} — ${escapeHtml(i.marka)} ${escapeHtml(i.model)} (${escapeHtml(i.seriNo || 'SN yok')})</option>`).join('');
+
+    sel.value = preSiraNo || '';
+    document.getElementById('nfCihazBilgi').value = '';
+    document.getElementById('nfSeriNo').value = '';
+    document.getElementById('nfYer').value = '';
+    document.getElementById('nfTarih').value = toNowDatetimeLocal();
+    document.getElementById('nfOncelik').value = 'Orta';
+    document.getElementById('nfDurum').value = 'Açık';
+    document.getElementById('nfAciklama').value = '';
+    document.getElementById('nfRaporAcildi').value = 'Hayır';
+    document.getElementById('nfRaporNo').value = '';
+    document.getElementById('nfSigortaDurum').value = 'Gerekli Değil';
+    document.getElementById('nfSigortaTarih').value = '';
+    document.getElementById('nfSigortaDosya').value = '';
+    document.getElementById('nfBelgeLink').value = '';
+    document.getElementById('nfSigortaNot').value = '';
+    document.getElementById('nfNotifyAdmins').checked = false;
+
+    if (preSiraNo) onSelectFaultDevice();
+    toggleNotifyOption();
+    document.getElementById('newFaultModal').classList.add('open');
+  }
+
+  function onSelectFaultDevice() {
+    const sira = document.getElementById('nfDeviceSelect').value;
+    if (!sira) return;
+    const item = allItems.find(x => String(x.siraNo).trim() === String(sira).trim());
+    if (!item) return;
+    document.getElementById('nfCihazBilgi').value = `${item.marka} ${item.model}`.trim();
+    document.getElementById('nfSeriNo').value = item.seriNo || '';
+    document.getElementById('nfYer').value = item.yer || '';
+  }
+
+  function toggleNotifyOption() {
+    const pr = document.getElementById('nfOncelik').value;
+    document.getElementById('nfNotifyWrap').classList.toggle('hidden', pr !== 'Kritik');
+  }
+
+  async function submitNewFault(btn) {
+    const fault = {
+      cihazSiraNo: document.getElementById('nfDeviceSelect').value,
+      cihazBilgisi: document.getElementById('nfCihazBilgi').value.trim(),
+      seriNo: document.getElementById('nfSeriNo').value.trim(),
+      yer: document.getElementById('nfYer').value.trim(),
+      arizaTarihi: formatDatetimeLocalToTr(document.getElementById('nfTarih').value),
+      oncelik: document.getElementById('nfOncelik').value,
+      genelDurum: document.getElementById('nfDurum').value,
+      aciklama: document.getElementById('nfAciklama').value.trim(),
+      raporAcildi: document.getElementById('nfRaporAcildi').value,
+      raporNo: document.getElementById('nfRaporNo').value.trim(),
+      sigortaDurumu: document.getElementById('nfSigortaDurum').value,
+      sigortaTarihi: document.getElementById('nfSigortaTarih').value,
+      sigortaDosyaNo: document.getElementById('nfSigortaDosya').value.trim(),
+      belgeLink: document.getElementById('nfBelgeLink').value.trim(),
+      sigortaNotu: document.getElementById('nfSigortaNot').value.trim(),
+      notifyAdmins: document.getElementById('nfNotifyAdmins').checked
+    };
+    if (!fault.cihazBilgisi || !fault.aciklama) {
+      alert('Cihaz bilgisi ve arıza açıklaması zorunludur.');
+      return;
+    }
+    btn.disabled = true;
+    try {
+      const res = await apiCall({ action: 'addFault', fault });
+      if (res.authError) return;
+      showToast(res.message);
+      if (res.success) {
+        closeModal('newFaultModal');
+        await loadData(true, false);
+        switchMainSection('faults');
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function openFaultDetail(faultId, tab) {
+    const f = allFaults.find(x => x.faultId === faultId);
+    if (!f) return;
+
+    document.getElementById('fdModalTitle').textContent = `${f.faultId} Detayları`;
+    document.getElementById('fdDeviceSummary').innerHTML =
+      `<strong>${escapeHtml(f.cihazBilgisi)}</strong> ${f.cihazSiraNo ? `(Envanter #${escapeHtml(f.cihazSiraNo)})` : ''}<br/>` +
+      `Seri No: <b>${escapeHtml(f.seriNo || '-')}</b> • Konum: <b>${escapeHtml(f.yer || '-')}</b> • Bildiren: ${escapeHtml(f.bildiren || '-')}`;
+
+    document.getElementById('fdFaultId').value = f.faultId;
+    document.getElementById('fdDurum').value = f.genelDurum || 'Açık';
+    document.getElementById('fdOncelik').value = f.oncelik || 'Orta';
+    document.getElementById('fdTarih').value = f.arizaTarihi || '';
+    document.getElementById('fdAciklama').value = f.aciklama || '';
+    document.getElementById('fdRaporAcildi').value = f.raporAcildi || 'Hayır';
+    document.getElementById('fdRaporNo').value = f.raporNo || '';
+    document.getElementById('fdSigortaDurum').value = f.sigortaDurumu || 'Gerekli Değil';
+    document.getElementById('fdSigortaTarih').value = f.sigortaTarihi || '';
+    document.getElementById('fdSigortaDosya').value = f.sigortaDosyaNo || '';
+    document.getElementById('fdBelgeLink').value = f.belgeLink || '';
+    document.getElementById('fdSigortaNot').value = f.sigortaNotu || '';
+    document.getElementById('fdInvSync').value = 'Çalışır / Sağlam';
+
+    document.getElementById('fdDeleteBtn').classList.toggle('hidden', currentUser.role !== 'Yönetici');
+    document.getElementById('faParca').value = '';
+    document.getElementById('faNot').value = '';
+
+    toggleInvSyncRow();
+    renderFaultTimeline(faultId);
+    switchFaultDetailTab(tab || 'edit');
+    document.getElementById('faultDetailModal').classList.add('open');
+  }
+
+  function switchFaultDetailTab(tab) {
+    document.getElementById('fdTabEditBtn').classList.toggle('active', tab === 'edit');
+    document.getElementById('fdTabLogBtn').classList.toggle('active', tab === 'actions');
+    document.getElementById('fdEditTab').classList.toggle('hidden', tab !== 'edit');
+    document.getElementById('fdActionsTab').classList.toggle('hidden', tab !== 'actions');
+  }
+
+  function toggleInvSyncRow() {
+    const f = allFaults.find(x => x.faultId === document.getElementById('fdFaultId').value);
+    const isClosing = document.getElementById('fdDurum').value === 'Kapatıldı';
+    const hasDevice = Boolean(f && f.cihazSiraNo);
+    document.getElementById('fdInvSyncWrap').classList.toggle('hidden', !(isClosing && hasDevice));
+  }
+
+  function renderFaultTimeline(faultId) {
+    const list = allFaultActions.filter(a => a.faultId === faultId);
+    const box = document.getElementById('fdTimelineContainer');
+    if (list.length === 0) {
+      box.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:12px;padding:12px;">Henüz müdahale kaydı yok.</div>';
+      return;
+    }
+    box.innerHTML = list.map(a => `
+      <div class="timeline-item">
+        <div style="display:flex;justify-content:space-between;font-weight:700;gap:8px;">
+          <span style="color:var(--primary);">${escapeHtml(a.tur)}</span>
+          <span style="color:var(--muted);font-weight:400;">${escapeHtml(a.tarih)}</span>
+        </div>
+        <div style="font-weight:600;margin:2px 0;">${escapeHtml(a.yapan)}</div>
+        <div>${escapeHtml(a.not)}</div>
+        ${a.parcaMaliyet ? `<div style="color:var(--warn);font-weight:600;margin-top:3px;">Parça / Maliyet: ${escapeHtml(a.parcaMaliyet)}</div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  async function submitUpdateFault(btn) {
+    const fault = {
+      faultId: document.getElementById('fdFaultId').value,
+      genelDurum: document.getElementById('fdDurum').value,
+      oncelik: document.getElementById('fdOncelik').value,
+      arizaTarihi: document.getElementById('fdTarih').value.trim(),
+      aciklama: document.getElementById('fdAciklama').value.trim(),
+      raporAcildi: document.getElementById('fdRaporAcildi').value,
+      raporNo: document.getElementById('fdRaporNo').value.trim(),
+      sigortaDurumu: document.getElementById('fdSigortaDurum').value,
+      sigortaTarihi: document.getElementById('fdSigortaTarih').value,
+      sigortaDosyaNo: document.getElementById('fdSigortaDosya').value.trim(),
+      belgeLink: document.getElementById('fdBelgeLink').value.trim(),
+      sigortaNotu: document.getElementById('fdSigortaNot').value.trim(),
+      inventorySync: document.getElementById('fdInvSync').value
+    };
+    btn.disabled = true;
+    try {
+      const res = await apiCall({ action: 'updateFault', fault });
+      if (res.authError) return;
+      showToast(res.message);
+      if (res.success) {
+        closeModal('faultDetailModal');
+        await loadData(true, false);
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function submitFaultAction(btn) {
+    const faultId = document.getElementById('fdFaultId').value;
+    const entry = {
+      faultId,
+      tur: document.getElementById('faTur').value,
+      parcaMaliyet: document.getElementById('faParca').value.trim(),
+      not: document.getElementById('faNot').value.trim()
+    };
+    if (!entry.not) {
+      alert('Yapılan işlem açıklamasını yazınız.');
+      return;
+    }
+    btn.disabled = true;
+    try {
+      const res = await apiCall({ action: 'addFaultAction', entry });
+      if (res.authError) return;
+      showToast(res.message);
+      if (res.success) {
+        document.getElementById('faParca').value = '';
+        document.getElementById('faNot').value = '';
+        await loadData(true, false);
+        renderFaultTimeline(faultId);
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function deleteCurrentFault() {
+    const faultId = document.getElementById('fdFaultId').value;
+    if (!confirm(`DİKKAT: ${faultId} arıza kaydı ve bağlı tüm müdahale adımları silinecek. Onaylıyor musunuz?`)) return;
+    const res = await apiCall({ action: 'deleteFault', faultId });
+    if (res.authError) return;
+    showToast(res.message);
+    if (res.success) {
+      closeModal('faultDetailModal');
+      await loadData(true, false);
+    }
+  }
+
+  // --- CİHAZ SİCİL GEÇMİŞİ ---
+  function openDeviceHistory(siraNo) {
+    const item = allItems.find(x => String(x.siraNo).trim() === String(siraNo).trim());
+    const faults = allFaults.filter(f => String(f.cihazSiraNo).trim() === String(siraNo).trim());
+    document.getElementById('dhTitle').textContent = item ? `#${item.siraNo} ${item.marka} ${item.model} — Sicil` : `Cihaz #${siraNo} Sicili`;
+
+    const body = document.getElementById('dhBody');
+    if (faults.length === 0) {
+      body.innerHTML = '<div style="padding:16px;text-align:center;color:var(--muted);">Bu cihaza ait kayıtlı arıza bulunmuyor.</div>';
+    } else {
+      body.innerHTML = faults.map(f => {
+        const acts = allFaultActions.filter(a => a.faultId === f.faultId);
+        return `
+          <div style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong>${escapeHtml(f.faultId)} • ${escapeHtml(f.genelDurum)}</strong>
+              <span style="font-size:11px;color:var(--muted);">${escapeHtml(f.arizaTarihi)}</span>
+            </div>
+            <div style="font-size:12px;margin:4px 0;">${escapeHtml(f.aciklama)}</div>
+            <div style="font-size:11px;color:#475569;">Rapor: ${escapeHtml(f.raporAcildi)} ${f.raporNo ? '(' + escapeHtml(f.raporNo) + ')' : ''} • Sigorta: ${escapeHtml(f.sigortaDurumu)}</div>
+            <div style="margin-top:6px;">
+              ${acts.map(a => `<div style="font-size:11px;background:#f8fafc;padding:4px 6px;border-radius:5px;margin-top:3px;"><b>${escapeHtml(a.tarih)}</b> - ${escapeHtml(a.yapan)} (${escapeHtml(a.tur)}): ${escapeHtml(a.not)}</div>`).join('')}
+            </div>
+            <button class="btn-outline btn-xs" style="margin-top:6px;" data-fid="${escapeHtml(f.faultId)}" onclick="closeModal('deviceHistoryModal');openFaultDetail(this.dataset.fid,'edit')">Kaydı Aç</button>
+          </div>
+        `;
+      }).join('');
+    }
+    document.getElementById('deviceHistoryModal').classList.add('open');
+  }
+
+  // --- PROFİLİM ---
   function openProfileModal() {
     const isAdmin = currentUser.role === 'Yönetici';
     document.getElementById('profUsername').value = currentUser.username;
     document.getElementById('profUsername').disabled = !isAdmin;
     document.getElementById('profUNameNote').textContent = isAdmin ? '(Değiştirilebilir)' : '(Sadece yönetici değiştirebilir)';
-
     document.getElementById('profFullName').value = currentUser.fullName;
-
     document.getElementById('profEmail').value = currentUser.email || '';
     document.getElementById('profEmail').disabled = !isAdmin;
     document.getElementById('profEmailNote').textContent = isAdmin ? '(2FA Kod Adresi)' : '(Yetkili Gmail - Kilitli)';
-
     document.getElementById('profOldPass').value = '';
     document.getElementById('profNewPass').value = '';
     document.getElementById('profileModal').classList.add('open');
   }
 
-  async function submitOwnProfile() {
+  async function submitOwnProfile(btn) {
     const profile = {
       username: document.getElementById('profUsername').value.trim(),
       fullName: document.getElementById('profFullName').value.trim(),
@@ -1123,25 +2124,27 @@
       oldPassword: document.getElementById('profOldPass').value.trim(),
       newPassword: document.getElementById('profNewPass').value.trim()
     };
-    showToast('Profil güncelleniyor...');
-    const res = await apiCall({ action: 'updateOwnProfile', profile });
-    if (res.authError) return;
-    showToast(res.message);
-    if (res.success && res.user) {
-      currentUser = res.user;
-      localStorage.setItem('kdm_user', JSON.stringify(currentUser));
-      updateHeaderUserBadge();
-      closeModal('profileModal');
-      await loadData(true);
+    btn.disabled = true;
+    try {
+      const res = await apiCall({ action: 'updateOwnProfile', profile });
+      if (res.authError) return;
+      showToast(res.message);
+      if (res.success && res.user) {
+        currentUser = res.user;
+        localStorage.setItem('kdm_user', JSON.stringify(currentUser));
+        updateHeaderUserBadge();
+        closeModal('profileModal');
+      }
+    } finally {
+      btn.disabled = false;
     }
   }
 
   // --- YÖNETİCİ PANELİ & LOG ---
   function openAdminModal() {
     switchAdminTab('users');
-    renderUsers();
-    renderLogs();
     document.getElementById('adminModal').classList.add('open');
+    refreshAdminData();
   }
 
   function switchAdminTab(tab) {
@@ -1153,21 +2156,24 @@
 
   function renderUsers() {
     const box = document.getElementById('userListContainer');
-    box.innerHTML = allUsers.map(u => `
-      <div class="user-row">
-        <div>
-          <div style="font-weight:700;font-size:13px;">${escapeHtml(u.fullName)} <span style="color:var(--muted);font-weight:400;">(@${escapeHtml(u.username)})</span></div>
-          <div style="font-size:11px;color:#1d4ed8;font-weight:600;">${escapeHtml(u.email || 'Gmail tanımlı değil!')}</div>
-          <div style="font-size:11px;color:var(--muted);">Rol: <b>${escapeHtml(u.role)}</b> • Durum: <b>${escapeHtml(u.status)}</b></div>
+    box.innerHTML = allUsers.map(u => {
+      const uAttr = escapeHtml(u.username);
+      return `
+        <div class="user-row">
+          <div>
+            <div style="font-weight:700;font-size:13px;">${escapeHtml(u.fullName)} <span style="color:var(--muted);font-weight:400;">(@${uAttr})</span></div>
+            <div style="font-size:11px;color:#1d4ed8;font-weight:600;">${escapeHtml(u.email || 'Gmail tanımlı değil!')}</div>
+            <div style="font-size:11px;color:var(--muted);">Rol: <b>${escapeHtml(u.role)}</b> • Durum: <b>${escapeHtml(u.status)}</b></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <button class="btn-outline btn-xs" data-u="${uAttr}" onclick="openEditUserModal(this.dataset.u)">Düzenle</button>
+            ${u.username.toLowerCase() !== currentUser.username.toLowerCase()
+              ? `<button class="btn-danger btn-xs" data-u="${uAttr}" onclick="removeUser(this.dataset.u)">Sil</button>`
+              : ''}
+          </div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:4px;">
-          <button class="btn-outline btn-sm" onclick="openEditUserModal('${escapeHtml(u.username)}')">Düzenle</button>
-          ${u.username.toLowerCase() !== currentUser.username.toLowerCase()
-            ? `<button class="btn-danger btn-sm" onclick="removeUser('${escapeHtml(u.username)}')">Sil</button>`
-            : ''}
-        </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
 
   function openEditUserModal(username) {
@@ -1183,7 +2189,7 @@
     document.getElementById('editUserModal').classList.add('open');
   }
 
-  async function submitEditUser() {
+  async function submitEditUser(btn) {
     const targetUsername = document.getElementById('euOriginalUsername').value;
     const user = {
       username: document.getElementById('euUsername').value.trim(),
@@ -1193,25 +2199,29 @@
       role: document.getElementById('euRole').value,
       status: document.getElementById('euStatus').value
     };
-    showToast('Kullanıcı güncelleniyor...');
-    const res = await apiCall({ action: 'updateUser', targetUsername, user });
-    if (res.authError) return;
-    showToast(res.message);
-    if (res.success) {
-      closeModal('editUserModal');
-      if (targetUsername.toLowerCase() === currentUser.username.toLowerCase()) {
-        currentUser.username = user.username;
-        currentUser.fullName = user.fullName;
-        currentUser.email = user.email;
-        currentUser.role = user.role;
-        localStorage.setItem('kdm_user', JSON.stringify(currentUser));
-        updateHeaderUserBadge();
+    btn.disabled = true;
+    try {
+      const res = await apiCall({ action: 'updateUser', targetUsername, user });
+      if (res.authError) return;
+      showToast(res.message);
+      if (res.success) {
+        closeModal('editUserModal');
+        if (targetUsername.toLowerCase() === currentUser.username.toLowerCase()) {
+          currentUser.username = user.username;
+          currentUser.fullName = user.fullName;
+          currentUser.email = user.email;
+          currentUser.role = user.role;
+          localStorage.setItem('kdm_user', JSON.stringify(currentUser));
+          updateHeaderUserBadge();
+        }
+        await refreshAdminData();
       }
-      await loadData(true);
+    } finally {
+      btn.disabled = false;
     }
   }
 
-  async function addNewUser() {
+  async function addNewUser(btn) {
     const username = document.getElementById('newUName').value.trim();
     const fullName = document.getElementById('newFullName').value.trim();
     const email = document.getElementById('newUEmail').value.trim();
@@ -1221,16 +2231,20 @@
       alert('Kullanıcı adı, Ad Soyad, Gmail adresi ve şifre alanlarının tümü zorunludur.');
       return;
     }
-    showToast('Kullanıcı ekleniyor...');
-    const res = await apiCall({ action: 'addUser', user: { username, fullName, email, password, role } });
-    if (res.authError) return;
-    showToast(res.message);
-    if (res.success) {
-      document.getElementById('newUName').value = '';
-      document.getElementById('newFullName').value = '';
-      document.getElementById('newUEmail').value = '';
-      document.getElementById('newUPass').value = '';
-      await loadData(true);
+    btn.disabled = true;
+    try {
+      const res = await apiCall({ action: 'addUser', user: { username, fullName, email, password, role } });
+      if (res.authError) return;
+      showToast(res.message);
+      if (res.success) {
+        document.getElementById('newUName').value = '';
+        document.getElementById('newFullName').value = '';
+        document.getElementById('newUEmail').value = '';
+        document.getElementById('newUPass').value = '';
+        await refreshAdminData();
+      }
+    } finally {
+      btn.disabled = false;
     }
   }
 
@@ -1239,15 +2253,12 @@
     const res = await apiCall({ action: 'deleteUser', targetUsername: username });
     if (res.authError) return;
     showToast(res.message);
-    await loadData(true);
+    await refreshAdminData();
   }
 
   function renderLogs() {
     const q = (document.getElementById('logSearchInput')?.value || '').toLowerCase().trim();
-    const filtered = allLogs.filter(l => {
-      if (!q) return true;
-      return `${l.tarih} ${l.kisi} ${l.islem} ${l.siraNo} ${l.detay}`.toLowerCase().includes(q);
-    });
+    const filtered = allLogs.filter(l => !q || `${l.tarih} ${l.kisi} ${l.islem} ${l.siraNo} ${l.detay}`.toLowerCase().includes(q));
     const box = document.getElementById('logListContainer');
     if (filtered.length === 0) {
       box.innerHTML = '<div style="padding:16px;text-align:center;color:var(--muted);font-size:12px;">Kayıt bulunamadı.</div>';
@@ -1255,7 +2266,7 @@
     }
     box.innerHTML = filtered.map(l => `
       <div class="log-row">
-        <div style="display:flex;justify-content:space-between;font-weight:700;">
+        <div style="display:flex;justify-content:space-between;font-weight:700;gap:8px;">
           <span style="color:var(--primary);">${escapeHtml(l.islem)} ${l.siraNo && l.siraNo !== '-' ? '(#' + escapeHtml(l.siraNo) + ')' : ''}</span>
           <span style="color:var(--muted);font-weight:400;">${escapeHtml(l.tarih)}</span>
         </div>
@@ -1265,23 +2276,20 @@
     `).join('');
   }
 
-  // --- EXCEL & RESMİ SAYIM TUTANAĞI ---
+  // --- RAPORLAR & EXCEL ---
   function openReportModal() {
     document.getElementById('reportModal').classList.add('open');
   }
 
-  function exportToExcel() {
-    if (typeof XLSX === 'undefined') {
-      alert('Excel modülü yüklenemedi, lütfen internet bağlantınızı kontrol edin.');
-      return;
-    }
+  function exportInventoryExcel() {
+    if (typeof XLSX === 'undefined') { alert('Excel modülü yüklenemedi.'); return; }
     const rows = allItems.map(item => ({
       'Sıra No': item.siraNo,
       'Cihaz Türü': item.cihazTuru,
       'Marka': item.marka,
       'Model': item.model,
       'Seri Numarası': item.seriNo,
-      'Kullanıldığı Yer': item.yer,
+      'Kullanıldığı Yer / Oda': item.yer || EMPTY_LOC_LABEL,
       'Fiziki Durum': item.fizikiDurum || 'Çalışır / Sağlam',
       'Sayım Durumu': item.durum,
       'Sayan Kişi': item.sayanKisi,
@@ -1289,17 +2297,76 @@
       'Açıklama': item.aciklama
     }));
 
-    const wb = XLSX.utils.book_new();
-    const ws = XLSX.utils.json_to_sheet(rows);
-    XLSX.utils.book_append_sheet(wb, ws, 'Fiziki Sayım Listesi');
+    // Oda / Konum Özeti Sekmesi
+    const locMap = {};
+    allItems.forEach(item => {
+      const k = String(item.yer || '').trim() || EMPTY_LOC_LABEL;
+      if (!locMap[k]) locMap[k] = { toplam: 0, sayilan: 0, bekleyen: 0, arizali: 0 };
+      locMap[k].toplam += 1;
+      if (item.durum === 'Onaylandı') locMap[k].sayilan += 1;
+      else locMap[k].bekleyen += 1;
+      if (item.fizikiDurum && item.fizikiDurum !== 'Çalışır / Sağlam') locMap[k].arizali += 1;
+    });
+    const locRows = Object.entries(locMap)
+      .sort((a, b) => a[0].localeCompare(b[0], 'tr'))
+      .map(([loc, s]) => ({
+        'Oda / Konum': loc,
+        'Toplam Cihaz': s.toplam,
+        'Sayılan': s.sayilan,
+        'Bekleyen': s.bekleyen,
+        'Arızalı / Etiketsiz': s.arizali,
+        'Tamamlanma (%)': s.toplam ? Math.round((s.sayilan / s.toplam) * 100) : 0
+      }));
 
-    const dateStr = new Date().toISOString().slice(0, 10);
-    XLSX.writeFile(wb, `KDM_Fiziki_Cihaz_Sayim_Raporu_${dateStr}.xlsx`);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Fiziki Sayım Listesi');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(locRows), 'Oda Konum Özeti');
+    XLSX.writeFile(wb, `KDM_Fiziki_Sayim_${new Date().toISOString().slice(0, 10)}.xlsx`);
     closeModal('reportModal');
-    showToast('Excel raporu indirildi.');
+    showToast('Envanter ve oda özeti Excel raporu indirildi.');
   }
 
-  function printOfficialReport() {
+  function exportFaultsExcel() {
+    if (typeof XLSX === 'undefined') { alert('Excel modülü yüklenemedi.'); return; }
+    const fRows = allFaults.map(f => ({
+      'Arıza ID': f.faultId,
+      'Envanter Sıra No': f.cihazSiraNo,
+      'Cihaz': f.cihazBilgisi,
+      'Seri No': f.seriNo,
+      'Konum / Oda': f.yer,
+      'Arıza Tarihi': f.arizaTarihi,
+      'Bildiren': f.bildiren,
+      'Öncelik': f.oncelik,
+      'Genel Durum': f.genelDurum,
+      'Açıklama': f.aciklama,
+      'Rapor Açıldı mı': f.raporAcildi,
+      'Rapor / Kayıt No': f.raporNo,
+      'Sigorta Durumu': f.sigortaDurumu,
+      'Sigorta Bildirim Tarihi': f.sigortaTarihi,
+      'Sigorta Dosya No': f.sigortaDosyaNo,
+      'Sigorta Notu': f.sigortaNotu,
+      'Belge / Foto Linki': f.belgeLink,
+      'Kapanış Tarihi': f.kapanisTarihi,
+      'Son İşlem': f.sonIslem
+    }));
+    const aRows = allFaultActions.map(a => ({
+      'İşlem ID': a.islemId,
+      'Arıza ID': a.faultId,
+      'Tarih': a.tarih,
+      'İşlemi Yapan': a.yapan,
+      'İşlem Türü': a.tur,
+      'Yapılan İşlem / Not': a.not,
+      'Parça / Maliyet': a.parcaMaliyet
+    }));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fRows.length ? fRows : [{ 'Bilgi': 'Henüz arıza kaydı yok' }]), 'Arizalar');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(aRows.length ? aRows : [{ 'Bilgi': 'Henüz müdahale kaydı yok' }]), 'Mudahale_Gecmisi');
+    XLSX.writeFile(wb, `KDM_Ariza_Sigorta_Raporu_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    closeModal('reportModal');
+    showToast('Arıza ve sigorta Excel raporu indirildi.');
+  }
+
+  function printInventoryReport() {
     const nowStr = new Date().toLocaleString('tr-TR');
     const total = allItems.length;
     const done = allItems.filter(x => x.durum === 'Onaylandı').length;
@@ -1307,61 +2374,93 @@
     const faulty = allItems.filter(x => x.fizikiDurum && x.fizikiDurum !== 'Çalışır / Sağlam').length;
     const auditors = [...new Set(allItems.map(x => x.sayanKisi).filter(Boolean))];
 
-    const tableRows = allItems.map(item => `
+    const sortedItems = [...allItems].sort((a, b) => {
+      const la = String(a.yer || '').trim() || 'ZZZ';
+      const lb = String(b.yer || '').trim() || 'ZZZ';
+      return la.localeCompare(lb, 'tr') || (Number(a.siraNo) - Number(b.siraNo));
+    });
+
+    const rows = sortedItems.map(item => `
       <tr>
         <td>${escapeHtml(String(item.siraNo))}</td>
+        <td>${escapeHtml(item.yer || '-')}</td>
         <td>${escapeHtml(item.cihazTuru)}</td>
         <td>${escapeHtml(item.marka)} ${escapeHtml(item.model)}</td>
         <td>${escapeHtml(item.seriNo || '-')}</td>
-        <td>${escapeHtml(item.yer || '-')}</td>
         <td>${escapeHtml(item.fizikiDurum || 'Çalışır / Sağlam')}</td>
         <td>${escapeHtml(item.durum)}</td>
         <td>${escapeHtml(item.sayanKisi || '-')} ${item.sayimTarihi ? '(' + escapeHtml(item.sayimTarihi) + ')' : ''}</td>
-      </tr>
-    `).join('');
+      </tr>`).join('');
 
-    const signCols = (auditors.length > 0 ? auditors : [currentUser.fullName]).map(name => `
-      <div style="text-align:center;min-width:140px;">
-        <div style="font-weight:bold;margin-bottom:36px;">Sayım Komisyonu Üyesi</div>
+    const signs = (auditors.length ? auditors : [currentUser.fullName]).map(name => `
+      <div style="text-align:center;min-width:130px;">
+        <div style="font-weight:bold;margin-bottom:32px;">Sayım Komisyonu Üyesi</div>
         <div>${escapeHtml(name)}</div>
         <div style="font-size:10px;color:#555;">İmza</div>
-      </div>
-    `).join('');
+      </div>`).join('');
 
     document.getElementById('printReportArea').innerHTML = `
       <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px;">
-        <h2 style="margin:0;font-size:16px;">FİZİKİ CİHAZ SAYIM VE ENVANTER KONTROL TUTANAĞI</h2>
-        <div style="font-size:11px;margin-top:4px;">Rapor Tarihi: ${escapeHtml(nowStr)} • Düzenleyen: ${escapeHtml(currentUser.fullName)}</div>
+        <h2 style="margin:0;font-size:15px;">FİZİKİ CİHAZ SAYIM VE KONUM KONTROL TUTANAĞI</h2>
+        <div style="font-size:11px;margin-top:3px;">Tarih: ${escapeHtml(nowStr)} • Düzenleyen: ${escapeHtml(currentUser.fullName)}</div>
       </div>
-      <div style="display:flex;justify-content:space-between;background:#f1f5f9;padding:8px;border:1px solid #999;margin-bottom:10px;">
-        <span><strong>Toplam Cihaz:</strong> ${total}</span>
-        <span><strong>Sayımı Onaylanan:</strong> ${done}</span>
+      <div style="display:flex;justify-content:space-between;background:#f1f5f9;padding:7px;border:1px solid #999;">
+        <span><strong>Toplam:</strong> ${total}</span>
+        <span><strong>Sayılan:</strong> ${done}</span>
         <span><strong>Bekleyen:</strong> ${wait}</span>
-        <span><strong>Arızalı / Etiketsiz:</strong> ${faulty}</span>
+        <span><strong>Arızalı/Etiketsiz:</strong> ${faulty}</span>
       </div>
       <table>
-        <thead>
-          <tr>
-            <th>No</th>
-            <th>Cihaz Türü</th>
-            <th>Marka / Model</th>
-            <th>Seri No</th>
-            <th>Kullanıldığı Yer</th>
-            <th>Fiziki Durum</th>
-            <th>Sayım</th>
-            <th>Sayan Personel / Tarih</th>
-          </tr>
-        </thead>
-        <tbody>${tableRows}</tbody>
+        <thead><tr><th>No</th><th>Oda / Konum</th><th>Cihaz Türü</th><th>Marka / Model</th><th>Seri No</th><th>Fiziki Durum</th><th>Sayım</th><th>Sayan / Tarih</th></tr></thead>
+        <tbody>${rows}</tbody>
       </table>
       <div style="margin-top:24px;display:flex;flex-wrap:wrap;justify-content:space-around;gap:20px;page-break-inside:avoid;">
-        ${signCols}
-        <div style="text-align:center;min-width:140px;">
-          <div style="font-weight:bold;margin-bottom:36px;">Birim Amiri / Yönetici</div>
+        ${signs}
+        <div style="text-align:center;min-width:130px;">
+          <div style="font-weight:bold;margin-bottom:32px;">Birim Amiri / Yönetici</div>
           <div>Onay / İmza</div>
         </div>
+      </div>`;
+
+    closeModal('reportModal');
+    setTimeout(() => window.print(), 250);
+  }
+
+  function printFaultsReport() {
+    const nowStr = new Date().toLocaleString('tr-TR');
+    const openCnt = allFaults.filter(f => f.genelDurum !== 'Kapatıldı').length;
+    const insWait = allFaults.filter(f => f.sigortaDurumu === 'Bekliyor').length;
+
+    const rows = allFaults.map(f => `
+      <tr>
+        <td>${escapeHtml(f.faultId)}</td>
+        <td>${escapeHtml(f.cihazBilgisi)}<br/>SN: ${escapeHtml(f.seriNo || '-')}</td>
+        <td>${escapeHtml(f.yer || '-')}</td>
+        <td>${escapeHtml(f.arizaTarihi || '-')}</td>
+        <td>${escapeHtml(f.oncelik)} / ${escapeHtml(f.genelDurum)}</td>
+        <td>${escapeHtml(f.aciklama)}</td>
+        <td>${escapeHtml(f.raporAcildi)} ${f.raporNo ? '(' + escapeHtml(f.raporNo) + ')' : ''}</td>
+        <td>${escapeHtml(f.sigortaDurumu)} ${f.sigortaTarihi ? '(' + escapeHtml(f.sigortaTarihi) + ')' : ''} ${f.sigortaDosyaNo ? 'No:' + escapeHtml(f.sigortaDosyaNo) : ''}</td>
+      </tr>`).join('');
+
+    document.getElementById('printReportArea').innerHTML = `
+      <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px;">
+        <h2 style="margin:0;font-size:15px;">ARIZA, MÜDAHALE VE SİGORTA TAKİP TUTANAĞI</h2>
+        <div style="font-size:11px;margin-top:3px;">Tarih: ${escapeHtml(nowStr)} • Düzenleyen: ${escapeHtml(currentUser.fullName)}</div>
       </div>
-    `;
+      <div style="display:flex;justify-content:space-between;background:#f1f5f9;padding:7px;border:1px solid #999;">
+        <span><strong>Toplam Arıza Kaydı:</strong> ${allFaults.length}</span>
+        <span><strong>Açık / İşlemde:</strong> ${openCnt}</span>
+        <span><strong>Sigorta Bildirimi Bekleyen:</strong> ${insWait}</span>
+      </div>
+      <table>
+        <thead><tr><th>ID</th><th>Cihaz / Seri No</th><th>Konum</th><th>Tarih</th><th>Öncelik / Durum</th><th>Açıklama</th><th>Rapor</th><th>Sigorta</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="8" style="text-align:center;">Kayıtlı arıza bulunmamaktadır.</td></tr>'}</tbody>
+      </table>
+      <div style="margin-top:28px;display:flex;justify-content:space-around;page-break-inside:avoid;">
+        <div style="text-align:center;min-width:150px;"><div style="font-weight:bold;margin-bottom:32px;">Düzenleyen</div><div>${escapeHtml(currentUser.fullName)}</div></div>
+        <div style="text-align:center;min-width:150px;"><div style="font-weight:bold;margin-bottom:32px;">Birim Amiri / Yönetici</div><div>Onay / İmza</div></div>
+      </div>`;
 
     closeModal('reportModal');
     setTimeout(() => window.print(), 250);
@@ -1369,15 +2468,6 @@
 
   function closeModal(id) {
     document.getElementById(id).classList.remove('open');
-  }
-
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
   }
 </script>
 <script>
